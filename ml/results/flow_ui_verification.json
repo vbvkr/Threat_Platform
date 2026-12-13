@@ -1,0 +1,227 @@
+{
+  "status": "passed",
+  "isolated_database": true,
+  "http_events": [
+    {
+      "method": "POST",
+      "endpoint": "/investigations",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "endpoint": "/prediction/model-info",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/prediction/model-info",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/prediction/model-info",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/prediction/model-info",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations/1/flows/1/explanation",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/prediction/model-info",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations/1/export",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/prediction/model-info",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/prediction/model-info",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/prediction/model-info",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/prediction/model-info",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/prediction/model-info",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations/1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/prediction/model-info",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/prediction/model-info",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "endpoint": "/prediction/explain",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/prediction/model-info",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/prediction/model-info",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/investigations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/reports/1/pdf",
+      "status": 200
+    }
+  ],
+  "browser_visual_review": "Blocked: computer-use URL verification unavailable"
+}

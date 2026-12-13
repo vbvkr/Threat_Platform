@@ -1,0 +1,7 @@
+{
+  "sample_count": 96,
+  "summary_class": "Normal Traffic",
+  "units": "raw margin",
+  "model_name": "XGBoost",
+  "background": "60 training rows; global explanations use 96 held-out rows"
+}

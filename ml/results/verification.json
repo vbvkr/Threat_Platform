@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "checks": [
+    "Training/test split disjoint",
+    "All six saved model accuracies independently reproduced",
+    "Upload, retained measurements, pagination and category filtering",
+    "Single/batch parity, feature ordering, missing/infinite values and invalid-input rejection",
+    "Predicted-class SHAP mapping and output additivity",
+    "Complete CSV export, PDF generation and rendered report pages",
+    "Investigation deletion and not-found response"
+  ],
+  "user_database_modified": false
+}

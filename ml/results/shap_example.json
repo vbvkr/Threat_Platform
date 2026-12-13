@@ -1,0 +1,179 @@
+{
+  "prediction": "Normal Traffic",
+  "confidence": 0.45021411776542664,
+  "base_value": 0.5514335036277771,
+  "output_value": 1.8075530529022217,
+  "units": "raw margin",
+  "features": [
+    {
+      "Feature": "SYN Flag Count",
+      "Value": 6.0,
+      "SHAP contribution": 1.1245020627975464,
+      "Direction": "Towards"
+    },
+    {
+      "Feature": "Flow Bytes/s",
+      "Value": 31040.216041090865,
+      "SHAP contribution": 0.2360447645187378,
+      "Direction": "Towards"
+    },
+    {
+      "Feature": "ACK Flag Count",
+      "Value": 48.0,
+      "SHAP contribution": -0.12976062297821045,
+      "Direction": "Away"
+    },
+    {
+      "Feature": "Forward Packet Length Mean",
+      "Value": 369.53333333333336,
+      "SHAP contribution": 0.11777781695127487,
+      "Direction": "Towards"
+    },
+    {
+      "Feature": "Total Forward Packets",
+      "Value": 15.0,
+      "SHAP contribution": -0.06322591006755829,
+      "Direction": "Away"
+    },
+    {
+      "Feature": "PSH Flag Count",
+      "Value": 20.0,
+      "SHAP contribution": -0.055531587451696396,
+      "Direction": "Away"
+    },
+    {
+      "Feature": "Flow Duration",
+      "Value": 1275442.1537398768,
+      "SHAP contribution": 0.049623291939496994,
+      "Direction": "Towards"
+    },
+    {
+      "Feature": "Minimum Packet Length",
+      "Value": 85.38949473700431,
+      "SHAP contribution": -0.02459450624883175,
+      "Direction": "Away"
+    },
+    {
+      "Feature": "Maximum Packet Length",
+      "Value": 587.6325474570147,
+      "SHAP contribution": 0.023650193586945534,
+      "Direction": "Towards"
+    },
+    {
+      "Feature": "Packet Length Variance",
+      "Value": 42442.69169511411,
+      "SHAP contribution": -0.023432115092873573,
+      "Direction": "Away"
+    },
+    {
+      "Feature": "Header Length",
+      "Value": 2368.0,
+      "SHAP contribution": -0.019822783768177032,
+      "Direction": "Away"
+    },
+    {
+      "Feature": "Flow IAT Mean",
+      "Value": 17471.81032520379,
+      "SHAP contribution": -0.016733525320887566,
+      "Direction": "Away"
+    },
+    {
+      "Feature": "Idle Mean",
+      "Value": 511442.42388226185,
+      "SHAP contribution": 0.011718920432031155,
+      "Direction": "Towards"
+    },
+    {
+      "Feature": "Down/Up Ratio",
+      "Value": 3.933333333333333,
+      "SHAP contribution": 0.010097282007336617,
+      "Direction": "Towards"
+    },
+    {
+      "Feature": "Average Packet Size",
+      "Value": 535.0,
+      "SHAP contribution": 0.009853142313659191,
+      "Direction": "Towards"
+    },
+    {
+      "Feature": "Total Backward Bytes",
+      "Value": 34047.0,
+      "SHAP contribution": 0.00881799403578043,
+      "Direction": "Towards"
+    },
+    {
+      "Feature": "Flow IAT Standard Deviation",
+      "Value": 13391.56571634882,
+      "SHAP contribution": 0.007226502988487482,
+      "Direction": "Towards"
+    },
+    {
+      "Feature": "Destination Port",
+      "Value": 445.0,
+      "SHAP contribution": -0.007201622240245342,
+      "Direction": "Away"
+    },
+    {
+      "Feature": "Total Backward Packets",
+      "Value": 59.0,
+      "SHAP contribution": -0.005899577401578426,
+      "Direction": "Away"
+    },
+    {
+      "Feature": "Source Port",
+      "Value": 11054.0,
+      "SHAP contribution": 0.005480530671775341,
+      "Direction": "Towards"
+    },
+    {
+      "Feature": "Flow Packets/s",
+      "Value": 58.01909540390815,
+      "SHAP contribution": -0.004765628837049007,
+      "Direction": "Away"
+    },
+    {
+      "Feature": "Active Mean",
+      "Value": 763999.729857615,
+      "SHAP contribution": 0.003694726387038827,
+      "Direction": "Towards"
+    },
+    {
+      "Feature": "Backward Packet Length Mean",
+      "Value": 577.0677966101695,
+      "SHAP contribution": -0.0021409967448562384,
+      "Direction": "Away"
+    },
+    {
+      "Feature": "RST Flag Count",
+      "Value": 3.0,
+      "SHAP contribution": 0.0006313433405011892,
+      "Direction": "Towards"
+    },
+    {
+      "Feature": "Total Forward Bytes",
+      "Value": 5543.0,
+      "SHAP contribution": 0.00033438351238146424,
+      "Direction": "Towards"
+    },
+    {
+      "Feature": "FIN Flag Count",
+      "Value": 2.0,
+      "SHAP contribution": -0.00022447123774327338,
+      "Direction": "Away"
+    },
+    {
+      "Feature": "Subflow Forward Packets",
+      "Value": 15.0,
+      "SHAP contribution": 0.0,
+      "Direction": "Towards"
+    },
+    {
+      "Feature": "Subflow Backward Packets",
+      "Value": 59.0,
+      "SHAP contribution": 0.0,
+      "Direction": "Towards"
+    }
+  ],
+  "model_version": "2.0.0-90a28caefb88",
+  "model_name": "XGBoost"
+}

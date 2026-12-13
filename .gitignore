@@ -1,0 +1,25 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Databases and database backups (contain user records)
+*.db
+*.db-journal
+backend/backups/
+
+# Large or generated data (metadata and hashes are tracked in docs / PostgreSQL)
+datasets/*.parquet
+datasets/uploads/
+datasets/processed/
+storage/
+
+# Generated verification images
+output/pdf/verification_page_*.png
