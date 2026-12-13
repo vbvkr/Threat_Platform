@@ -71,7 +71,7 @@ def verify():
         out=ROOT/'output/pdf'; out.mkdir(parents=True,exist_ok=True); (out/'verification_report.pdf').write_bytes(pdf.content)
         import fitz
         document=fitz.open(stream=pdf.content,filetype='pdf'); assert len(document)>=2
-        assert 'THREATSCOPE' in document[0].get_text()
+        assert 'THREATPLATFORM' in document[0].get_text()
         for i,page in enumerate(document): page.get_pixmap(matrix=fitz.Matrix(1.2,1.2)).save(out/f'verification_page_{i+1}.png')
         checks.append('Complete CSV export, PDF generation and rendered report pages')
         assert client.delete(f'/api/investigations/{identifier}').status_code==200

@@ -13,7 +13,7 @@ class ReportGenerator:
         buffer=BytesIO(); styles=getSampleStyleSheet()
         styles.add(ParagraphStyle(name='Brand',fontSize=26,leading=30,textColor=colors.HexColor('#008b99'),spaceAfter=12))
         styles['BodyText'].fontSize=9; styles['BodyText'].leading=13
-        story=[Paragraph('THREATSCOPE',styles['Brand']),Paragraph('NETWORK INVESTIGATION / EVIDENCE REPORT',styles['Heading3'])]
+        story=[Paragraph('THREATPLATFORM',styles['Brand']),Paragraph('NETWORK INVESTIGATION / EVIDENCE REPORT',styles['Heading3'])]
         def p(text): return Paragraph(escape(str(text)),styles['BodyText'])
         def table(rows,widths=None):
             t=Table([[p(c) for c in row] for row in rows],colWidths=widths,repeatRows=1,hAlign='LEFT')
@@ -43,8 +43,8 @@ class ReportGenerator:
         else: story.append(p('Legacy investigation: original feature measurements were not retained, so an individual SHAP explanation is unavailable.'))
         story += [Paragraph('Prediction record preview',styles['Heading2']),p(f'Showing up to 30 of {len(flows):,} retained records. Use the complete CSV export for all retained flows. Legacy cases may retain only a subset of uploaded records.'),table([['CSV row','Category','Confidence']]+[[f.row,f.prediction,f'{f.confidence:.1%}'] for f in flows[:30]],[30*mm,100*mm,44*mm])]
         def footer(canvas,doc):
-            canvas.setFont('Helvetica',8); canvas.setFillColor(colors.HexColor('#64748b')); canvas.drawString(18*mm,12*mm,'ThreatScope | Research investigation'); canvas.drawRightString(A4[0]-18*mm,12*mm,f'Page {doc.page}')
-        SimpleDocTemplate(buffer,pagesize=A4,leftMargin=18*mm,rightMargin=18*mm,topMargin=18*mm,bottomMargin=22*mm,title=f'ThreatScope Investigation {inv.id}').build(story,onFirstPage=footer,onLaterPages=footer)
+            canvas.setFont('Helvetica',8); canvas.setFillColor(colors.HexColor('#64748b')); canvas.drawString(18*mm,12*mm,'ThreatPlatform | Research investigation'); canvas.drawRightString(A4[0]-18*mm,12*mm,f'Page {doc.page}')
+        SimpleDocTemplate(buffer,pagesize=A4,leftMargin=18*mm,rightMargin=18*mm,topMargin=18*mm,bottomMargin=22*mm,title=f'ThreatPlatform Investigation {inv.id}').build(story,onFirstPage=footer,onLaterPages=footer)
         buffer.seek(0); return buffer
 
 report_generator=ReportGenerator()

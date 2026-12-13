@@ -1,6 +1,6 @@
 
 """
-THREATSCOPE - Report Routes
+THREATPLATFORM - Report Routes
 
 Generates downloadable PDF reports for investigations.
 """
@@ -79,7 +79,7 @@ def download_investigation_report(
             f"PDF report generation failed: {str(exc)}",
         )
 
-    filename = f"ThreatScope_Investigation_{inv_id}.pdf"
+    filename = f"ThreatPlatform_Investigation_{inv_id}.pdf"
 
     return StreamingResponse(
         pdf_buffer,

@@ -1,6 +1,6 @@
 
 """
-THREATSCOPE - Investigation Schemas
+THREATPLATFORM - Investigation Schemas
 
 Defines validation and response structures for:
 - Investigation summaries

@@ -1,6 +1,6 @@
 
 """
-THREATSCOPE - Prediction Routes
+THREATPLATFORM - Prediction Routes
 
 Handles individual and batch network traffic predictions,
 along with information about the loaded ML model.

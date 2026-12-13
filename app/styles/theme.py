@@ -25,7 +25,7 @@ def render_html(content):
 
 
 def apply_theme():
-    """Apply the global ThreatScope dark SOC theme."""
+    """Apply the global ThreatPlatform dark SOC theme."""
 
     st.markdown(
         """
@@ -180,7 +180,7 @@ def apply_theme():
             color: var(--cyan) !important;
         }
 
-        /* ThreatScope brand */
+        /* ThreatPlatform brand */
         .ts-brand {
             padding: 20px 5px;
             border-bottom: 1px solid var(--border);

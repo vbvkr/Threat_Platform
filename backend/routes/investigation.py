@@ -1,6 +1,6 @@
 
 """
-THREATSCOPE - Investigation Routes
+THREATPLATFORM - Investigation Routes
 
 Handles CSV uploads, threat analysis, investigation history,
 investigation details and investigation deletion.
@@ -149,7 +149,7 @@ async def create_investigation(
         measured = numeric.assign(Category=labels).groupby('Category').mean()
         feature_means = measured.astype(object).where(pd.notna(measured), None).to_dict('index')
         analysis_summary = {'risk_distribution': risk_counts,
-                            'risk_method': 'Flow triage score = 100 ? (1 ? model probability of Normal Traffic). Uncalibrated heuristic, not incident severity.',
+                            'risk_method': 'Flow triage score = 100 × (1 − model probability of Normal Traffic). Uncalibrated heuristic, not incident severity.',
                             'feature_means': feature_means,
                             'model_name': predictor.model_name,
                             'model_version': predictor.metadata.get('model_version')}

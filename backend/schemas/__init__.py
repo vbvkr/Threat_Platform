@@ -1,6 +1,6 @@
 
 """
-THREATSCOPE - Schemas Package
+THREATPLATFORM - Schemas Package
 
 Central exports for API request and response schemas.
 """

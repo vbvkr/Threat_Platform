@@ -1,6 +1,6 @@
 
 """
-THREATSCOPE - Services Package
+THREATPLATFORM - Services Package
 
 Central package for machine learning, data processing,
 risk assessment, model evaluation and report generation.

@@ -1,6 +1,6 @@
 
 """
-THREATSCOPE - Routes Package
+THREATPLATFORM - Routes Package
 """
 
 from .investigation import router as investigation_router

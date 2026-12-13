@@ -1,6 +1,6 @@
 
 """
-THREATSCOPE - Risk Assessment Engine
+THREATPLATFORM - Risk Assessment Engine
 
 Analyses model prediction results and calculates
 investigation risk levels and summaries.

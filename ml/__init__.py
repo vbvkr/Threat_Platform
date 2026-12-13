@@ -1,6 +1,6 @@
 
 """
-THREATSCOPE - Machine Learning Package
+THREATPLATFORM - Machine Learning Package
 
 Contains model training, comparison, evaluation
 and feature analysis modules.

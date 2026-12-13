@@ -1,6 +1,6 @@
 
 """
-THREATSCOPE
+THREATPLATFORM
 Dashboard KPI Components
 """
 

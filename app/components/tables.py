@@ -1,6 +1,6 @@
 
 """
-THREATSCOPE
+THREATPLATFORM
 Data Tables and Search
 """
 

@@ -17,9 +17,9 @@ PALETTE={'Normal Traffic':'#2dd4bf','DDoS':'#fb7185','DoS':'#f59e0b','Brute Forc
 NOTICE='Synthetic-data research model. Performance does not establish real-world detection effectiveness. Confidence is not verified accuracy.'
 
 def setup(title,subtitle,active):
-    st.set_page_config(page_title=title+' | ThreatScope',page_icon='T',layout='wide')
+    st.set_page_config(page_title=title+' | ThreatPlatform',page_icon='T',layout='wide')
     apply_theme(); render_sidebar(active)
-    page_header(title,subtitle,'THREATSCOPE / SECURITY OPERATIONS')
+    page_header(title,subtitle,'THREATPLATFORM / SECURITY OPERATIONS')
 
 def chart(fig,key=None,height=380):
     style_chart(fig,height); st.plotly_chart(fig,use_container_width=True,key=key)

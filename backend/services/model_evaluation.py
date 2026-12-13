@@ -1,6 +1,6 @@
 
 """
-THREATSCOPE - Model Evaluation Service
+THREATPLATFORM - Model Evaluation Service
 
 Evaluates a trained classification model using genuine
 ground-truth labels and model predictions.

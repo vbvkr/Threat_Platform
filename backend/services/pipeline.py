@@ -1,6 +1,6 @@
 
 """
-THREATSCOPE - Data Processing Pipeline
+THREATPLATFORM - Data Processing Pipeline
 
 Cleans uploaded network traffic datasets before prediction.
 """

@@ -1,6 +1,6 @@
 
 """
-THREATSCOPE
+THREATPLATFORM
 Interactive Plotly Charts
 """
 

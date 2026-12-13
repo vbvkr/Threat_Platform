@@ -1,5 +1,5 @@
 """
-ThreatScope UI Components Package.
+ThreatPlatform UI Components Package.
 
 Contains reusable frontend components:
 - Charts

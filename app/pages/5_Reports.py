@@ -12,5 +12,5 @@ if st.button('Generate PDF report',type='primary'):
     try:
         with st.spinner('Building report with evidence and explanations…'):
             response=requests.get(f"{API_BASE_URL}/api/reports/{inv['id']}/pdf",timeout=120); response.raise_for_status()
-        st.download_button('Download investigation report',response.content,f"ThreatScope_Investigation_{inv['id']}.pdf",'application/pdf')
+        st.download_button('Download investigation report',response.content,f"ThreatPlatform_Investigation_{inv['id']}.pdf",'application/pdf')
     except requests.RequestException as exc: st.error(f'Report generation failed: {exc}')

@@ -1,10 +1,10 @@
 
 """
-THREATSCOPE
+THREATPLATFORM
 Professional SOC Dashboard — Sidebar Navigation
 
 Features:
-- ThreatScope branding
+- ThreatPlatform branding
 - Custom navigation
 - Active page indicator
 - System status panel
@@ -74,7 +74,7 @@ NAVIGATION = [
                 "key": "settings",
             },
             {
-                "label": "About ThreatScope",
+                "label": "About ThreatPlatform",
                 "icon": "ⓘ",
                 "page": None,
                 "key": "about",
@@ -250,9 +250,9 @@ def _render_navigation(active_page: str):
                         )
 
                 elif item["key"] == "about":
-                    with st.expander("About ThreatScope"):
+                    with st.expander("About ThreatPlatform"):
                         st.caption(
-                            "ThreatScope — AI-Based Network "
+                            "ThreatPlatform — AI-Based Network "
                             "Threat Detection and Investigation."
                         )
 
@@ -267,7 +267,7 @@ def render_sidebar(
     backend_online: bool = True,
 ):
     """
-    Render the shared ThreatScope sidebar.
+    Render the shared ThreatPlatform sidebar.
 
     Parameters
     ----------
@@ -339,7 +339,7 @@ def render_sidebar(
                     Model: {model_name}
                 </div>
                 <div class="ts-status-detail">
-                    ThreatScope Security Platform
+                    ThreatPlatform Security Platform
                 </div>
             </div>
             """,

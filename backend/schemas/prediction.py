@@ -1,6 +1,6 @@
 
 """
-THREATSCOPE - Prediction Schemas
+THREATPLATFORM - Prediction Schemas
 
 Defines validation and response structures for:
 - Single traffic predictions

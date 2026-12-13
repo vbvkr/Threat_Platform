@@ -1,6 +1,6 @@
 
 """
-THREATSCOPE - Multi-Model Prediction Service
+THREATPLATFORM - Multi-Model Prediction Service
 
 Supports:
 - Random Forest
@@ -121,7 +121,7 @@ class Predictor:
         )
 
         print(
-            f"ThreatScope model loaded: {self.model_name} | "
+            f"ThreatPlatform model loaded: {self.model_name} | "
             f"{len(self.features)} features | "
             f"{len(self.classes)} classes"
         )

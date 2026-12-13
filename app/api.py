@@ -1,6 +1,6 @@
 
 """
-THREATSCOPE
+THREATPLATFORM
 Frontend API Client
 
 Handles all communication between Streamlit and FastAPI.
@@ -63,7 +63,7 @@ def _request(method: str, endpoint: str, **kwargs) -> Any:
 
     except requests.ConnectionError as exc:
         raise APIError(
-            "Cannot connect to the ThreatScope backend. "
+            "Cannot connect to the ThreatPlatform backend. "
             "Start FastAPI at http://127.0.0.1:8000."
         ) from exc
 
