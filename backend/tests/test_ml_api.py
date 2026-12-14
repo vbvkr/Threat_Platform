@@ -238,6 +238,8 @@ def test_csv_inference_with_new_labels(client, active):
     page = client.get(f"/api/v1/inference/runs/{result['id']}/predictions", params={"order": "asc"}).json()
     assert [p["predicted"] for p in page["items"][:5]] == [r["predicted"] for r in rows["rows"]]
     assert client.get(f"/api/v1/inference/runs/{result['id']}/download").content[:4] == b"PAR1"
+    text = client.get(f"/api/v1/inference/runs/{result['id']}/download", params={"format": "csv"}).content.decode("utf-8-sig")
+    assert text.splitlines()[0].split(",")[:2] == ["row", "predicted"] and len(text.splitlines()) == result["row_count"] + 1
 
 
 def test_training_rows_in_an_upload_are_recognised(client, active):

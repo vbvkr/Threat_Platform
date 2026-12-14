@@ -1,0 +1,133 @@
+erDiagram
+  datasets {
+    uuid id PK
+    varchar name
+    varchar kind
+    varchar description
+  }
+  dataset_versions {
+    uuid id PK
+    uuid dataset_id FK
+    integer version
+    uuid file_id FK
+    varchar status
+    varchar status_message
+  }
+  datasets ||--o{ dataset_versions : dataset_id
+  stored_files ||--o{ dataset_versions : file_id
+  dataset_profiles {
+    uuid id PK
+    uuid dataset_version_id FK
+    uuid job_id FK
+    varchar profiler_version
+    jsonb profile
+    datetime created_at
+  }
+  dataset_versions ||--o{ dataset_profiles : dataset_version_id
+  jobs |o--o{ dataset_profiles : job_id
+  compatibility_checks {
+    uuid id PK
+    uuid dataset_version_id FK
+    uuid feature_schema_id FK
+    boolean compatible
+    jsonb report
+    datetime created_at
+  }
+  dataset_versions ||--o{ compatibility_checks : dataset_version_id
+  feature_schemas ||--o{ compatibility_checks : feature_schema_id
+  feature_schemas {
+    uuid id PK
+    varchar name
+    integer version
+    varchar description
+  }
+  feature_schema_columns {
+    integer id PK
+    uuid schema_id FK
+    integer position
+    varchar name
+    varchar data_type
+  }
+  feature_schemas ||--o{ feature_schema_columns : schema_id
+  preprocessing_configs {
+    uuid id PK
+    varchar name
+    integer version
+    varchar content_hash
+  }
+  dataset_splits {
+    uuid id PK
+    uuid dataset_version_id FK
+    uuid preprocessing_config_id FK
+    uuid feature_schema_id FK
+    uuid manifest_file_id FK
+    uuid job_id FK
+    bigint seed
+    varchar strategy
+    bigint train_rows
+  }
+  dataset_versions ||--o{ dataset_splits : dataset_version_id
+  feature_schemas ||--o{ dataset_splits : feature_schema_id
+  jobs |o--o{ dataset_splits : job_id
+  stored_files ||--o| dataset_splits : manifest_file_id
+  preprocessing_configs ||--o{ dataset_splits : preprocessing_config_id
+  stored_files {
+    uuid id PK
+    varchar area
+    varchar relative_path
+    varchar original_filename
+  }
+  jobs {
+    uuid id PK
+    varchar type
+    varchar status
+    uuid dataset_id FK
+    jsonb payload
+  }
+  datasets |o--o{ jobs : dataset_id
+  training_runs {
+    uuid id PK
+    varchar name
+    varchar algorithm
+    varchar target
+    uuid split_id FK
+    uuid job_id FK
+  }
+  jobs |o--o{ training_runs : job_id
+  dataset_splits ||--o{ training_runs : split_id
+  model_versions {
+    uuid id PK
+    varchar name
+    integer version
+    varchar kind
+    uuid run_id FK
+    uuid dataset_version_id FK
+    uuid split_id FK
+    uuid feature_schema_id FK
+    uuid artifact_file_id FK
+  }
+  stored_files ||--o| model_versions : artifact_file_id
+  dataset_versions ||--o{ model_versions : dataset_version_id
+  feature_schemas ||--o{ model_versions : feature_schema_id
+  training_runs |o--o| model_versions : run_id
+  dataset_splits ||--o{ model_versions : split_id
+  model_evaluations {
+    uuid id PK
+    uuid model_version_id FK
+    varchar subset
+    uuid dataset_version_id FK
+    varchar independence
+    jsonb metrics
+  }
+  dataset_versions |o--o{ model_evaluations : dataset_version_id
+  model_versions ||--o{ model_evaluations : model_version_id
+  model_deployments {
+    integer id PK
+    varchar slot
+    uuid model_version_id FK
+    varchar action
+    integer previous_id FK
+    datetime activated_at
+  }
+  model_versions ||--o{ model_deployments : model_version_id
+  model_deployments |o--o{ model_deployments : previous_id

@@ -2,12 +2,15 @@
 
 import uuid
 from collections import Counter
+from collections.abc import Iterator
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Annotated, Any, Literal
 
 import numpy as np
+import pyarrow.parquet as pq
 from fastapi import APIRouter, Query
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy import func, select
 
 from app.api.deps import Db, Paging
@@ -50,6 +53,7 @@ from app.schemas.ml import (
     TrainingRunOut,
 )
 from app.services import explanations, inference, registry, training
+from app.services.reports import csv_bytes
 
 router = APIRouter()
 predictions = APIRouter(prefix="/inference", tags=["Inference"])
@@ -140,12 +144,26 @@ def store_row(db: Db, run_id: uuid.UUID, row: int):
 
 
 @predictions.get("/runs/{run_id}/download", response_class=FileResponse)
-def download_run(db: Db, run_id: uuid.UUID):
+def download_run(db: Db, run_id: uuid.UUID, format: Literal["parquet", "csv"] = "parquet"):
+    """The stored result file, or the same rows as CSV."""
     run = _get(db, InferenceRun, run_id, "Inference run")
     file = db.get(StoredFile, run.output_file_id) if run.output_file_id else None
     if file is None:
         raise Conflict("no_output", "This run has no result file.")
-    return FileResponse(storage.resolve(file.area, file.relative_path), filename=f"predictions-{run_id}.parquet")
+    path = storage.resolve(file.area, file.relative_path)
+    if format == "csv":
+        return StreamingResponse(_csv_parts(path), media_type="text/csv; charset=utf-8", headers={
+            "Content-Disposition": f'attachment; filename="predictions-{run_id}.csv"'})
+    return FileResponse(path, filename=f"predictions-{run_id}.parquet")
+
+
+def _csv_parts(path: Path) -> Iterator[bytes]:
+    """In batches, because a result can have millions of rows."""
+    with pq.ParquetFile(path) as file:
+        columns = file.schema_arrow.names
+        yield csv_bytes(columns, [])
+        for batch in file.iter_batches(batch_size=20_000):
+            yield csv_bytes(columns, list(zip(*(batch.column(c).to_pylist() for c in columns))), header=False)
 
 
 @predictions.get("/predictions/{prediction_id}", response_model=PredictionOut)

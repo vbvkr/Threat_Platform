@@ -1,0 +1,31 @@
+flowchart LR
+  subgraph Alert
+    direction LR
+    n["New"] --> ack["Acknowledged"]
+    n --> i["Investigating"]
+    n --> r["Resolved or<br/>false positive"]
+    ack <--> i
+    ack --> r
+    i --> r
+    r -->|"reopen"| i
+  end
+  subgraph Incident
+    direction LR
+    o["Open"] --> p["In progress"]
+    o --> c["Contained"]
+    o --> s["Resolved"]
+    p <--> c
+    p --> s
+    c --> s
+    s --> x["Closed"]
+    s -->|"reopen"| p
+    x -->|"reopen"| p
+  end
+  subgraph Rule
+    direction LR
+    d["Draft"] --> e["Enabled"]
+    d --> v["Archived"]
+    e <--> b["Disabled"]
+    e --> v
+    b <--> v
+  end

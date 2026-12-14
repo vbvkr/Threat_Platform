@@ -428,12 +428,13 @@ def safe_cell(value: Any) -> Any:
     return f"'{text}" if text.lstrip()[:1] in ("=", "+", "-", "@") or text[:1] in ("\t", "\r", "\n") else text
 
 
-def csv_bytes(columns: list[str], rows: list[list[Any]]) -> bytes:
+def csv_bytes(columns: list[str], rows: list[list[Any]], header: bool = True) -> bytes:
     buffer = io.StringIO(newline="")
     writer = csv.writer(buffer)
-    writer.writerow([safe_cell(c) for c in columns])
+    if header:
+        writer.writerow([safe_cell(c) for c in columns])
     writer.writerows([safe_cell(v) for v in row] for row in rows)
-    return buffer.getvalue().encode("utf-8-sig")  # The mark makes Excel read UTF-8.
+    return buffer.getvalue().encode("utf-8-sig" if header else "utf-8")  # The mark makes Excel read UTF-8.
 
 
 def pdf_bytes(document: Document, created: datetime) -> bytes:

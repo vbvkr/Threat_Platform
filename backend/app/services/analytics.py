@@ -38,6 +38,7 @@ from app.services.cases import OPEN
 F, D, A, R, P, N = NetworkFlow, DetectionEvent, Alert, InferenceRun, Prediction, AnomalyResult
 INTERVALS = {"minute": timedelta(minutes=1), "hour": timedelta(hours=1), "day": timedelta(days=1), "week": timedelta(weeks=1)}
 MAX_POINTS = 1500
+READABLE_POINTS = 200
 BENIGN = "Benign"
 COUNTING = (
     "Operational numbers cover the original analysis of each capture and live sessions. Replays, re-analyses, rule tests and "
@@ -47,14 +48,18 @@ ORIGINAL = R.source.in_(("capture", "live"))
 
 
 class Window:
-    """Optional limits on traffic time and source, applied in the same way everywhere."""
+    """Optional limits on traffic time and source, applied in the same way everywhere.
+
+    `source`, `severity` and `detection_type` describe detections, so they limit detections and alerts but never traffic or predictions.
+    """
 
     def __init__(self, time_from: datetime | None = None, time_to: datetime | None = None, origin: str | None = None,
-                 capture_id=None, session_id=None):
+                 capture_id=None, session_id=None, source: str | None = None, severity: str | None = None, detection_type: str | None = None):
         if time_from and time_to and time_from >= time_to:
             raise AppError("invalid_range", "time_from must be before time_to.", 422)
         self.time_from, self.time_to, self.origin = time_from, time_to, origin
         self.capture_id, self.session_id = capture_id, session_id
+        self.source, self.severity, self.detection_type = source, severity, detection_type
 
     def _time(self, stmt, column):
         stmt = stmt.where(column >= self.time_from) if self.time_from else stmt
@@ -76,6 +81,8 @@ class Window:
             stmt = stmt.where(D.capture_id == self.capture_id)
         if self.session_id:
             stmt = stmt.where(D.session_id == self.session_id)
+        for column, value in ((D.source, self.source), (D.severity, self.severity), (D.detection_type, self.detection_type)):
+            stmt = stmt.where(column == value) if value else stmt
         return self._time(stmt, D.occurred_at)
 
     def alerts(self, *columns):
@@ -84,7 +91,8 @@ class Window:
 
     def describe(self) -> dict[str, Any]:
         return {"time_from": self.time_from, "time_to": self.time_to, "origin": self.origin,
-                "capture_id": self.capture_id, "session_id": self.session_id}
+                "capture_id": self.capture_id, "session_id": self.session_id,
+                "source": self.source, "severity": self.severity, "detection_type": self.detection_type}
 
 
 def _counts(session: Session, stmt) -> dict[str, int]:
@@ -189,6 +197,17 @@ def overview(session: Session, window: Window) -> dict[str, Any]:
     }
 
 
+def _suitable_interval(session: Session, window: Window) -> str:
+    """The shortest interval that still gives a readable chart for the selected records."""
+    limits = [session.execute(window.flows(select(func.min(F.started_at), func.max(F.started_at)))).one(),
+              session.execute(window.detections(select(func.min(D.occurred_at), func.max(D.occurred_at)))).one()]
+    known = [(first, last) for first, last in limits if first]
+    if not known:
+        return "hour"
+    length = max(last for _, last in known) - min(first for first, _ in known)
+    return next((name for name, size in sorted(INTERVALS.items(), key=lambda i: i[1]) if length / size <= READABLE_POINTS), "week")
+
+
 def _check_interval(session: Session, interval: str, limits) -> None:
     """Refuse requests that would return more points than a chart can use."""
     if interval not in INTERVALS:
@@ -201,6 +220,8 @@ def _check_interval(session: Session, interval: str, limits) -> None:
 
 def trends(session: Session, window: Window, interval: str) -> dict[str, Any]:
     """Series by traffic time. Intervals without any record are left out."""
+    if interval == "auto":
+        interval = _suitable_interval(session, window)
     _check_interval(session, interval, window.flows(select(func.min(F.started_at), func.max(F.started_at))))
     _check_interval(session, interval, window.detections(select(func.min(D.occurred_at), func.max(D.occurred_at))))
     at = text("at")

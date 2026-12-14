@@ -220,13 +220,14 @@ class DetectionEngine:
             "src_ip": members.get("src_ip") or host, "dst_ip": members.get("dst_ip"), "dst_port": members.get("dst_port"),
             "protocol": members.get("protocol"), "started_at": match["first"], "ended_at": match["last"], "id": None,
         }
-        shown = ", ".join(f"{k} {v}" for k, v in members.items())
+        words = {"src_ip": "from", "dst_ip": "to", "dst_port": "port", "src_port": "source port", "protocol": "over"}
+        shown = " ".join(f"{words.get(k, k)} {members[k]}" for k in sorted(members, key=lambda k: ([*words, k].index(k))))
         evidence = {**(extra or {}), "group": members, "flows": match["flows"], "flows_linked": min(match["flows"], LINKED_FLOWS),
                     "measured": match["measured"]}
         if "window_start" in match:
             evidence |= {"window_start": datetime.fromtimestamp(match["window_start"], timezone.utc).isoformat(),
                          "window_seconds": match["window_seconds"]}
-        event = self._event(source, kind, f"{title} ({shown})" if shown else title, severity, basis, row,
+        event = self._event(source, kind, f"{title}: {shown}" if shown else title, severity, basis, row,
                             key=[*key, members, match.get("window_start")], evidence=evidence, group=group,
                             score=match["measured"][0]["value"], threshold=match["measured"][0]["threshold"], **references)
         event["_flows"] = match["flow_ids"][:LINKED_FLOWS]

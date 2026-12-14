@@ -23,3 +23,8 @@ storage/
 
 # Generated verification images
 output/pdf/verification_page_*.png
+frontend/node_modules/
+frontend/.next/
+frontend/test-results/
+demo/
+frontend/*.tsbuildinfo

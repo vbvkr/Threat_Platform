@@ -250,6 +250,14 @@ class FlowSummary(Out):
         return str(value).split("/")[0]
 
 
+class FlowListItem(FlowSummary):
+    """A flow with the outcome of its original analysis. Null means that the flow was not scored."""
+
+    predicted: str | None = None
+    confidence: float | None = None
+    is_anomaly: bool | None = None
+
+
 class ReplayIn(In):
     capture_id: uuid.UUID
     speed: float | None = Field(None, gt=0, le=1000, description="1 keeps the original timing; null is as fast as possible")

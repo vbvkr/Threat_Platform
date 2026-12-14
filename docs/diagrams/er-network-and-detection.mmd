@@ -1,0 +1,202 @@
+erDiagram
+  captures {
+    uuid id PK
+    varchar name
+    uuid file_id FK
+    varchar status
+    varchar status_message
+  }
+  monitoring_sessions {
+    uuid id PK
+    varchar kind
+    varchar status
+    varchar interface
+    uuid capture_id FK
+    uuid job_id FK
+  }
+  captures |o--o{ monitoring_sessions : capture_id
+  network_flows {
+    bigint id PK
+    uuid capture_id FK
+    uuid session_id FK
+    inet src_ip
+    inet dst_ip
+    integer src_port
+  }
+  captures |o--o{ network_flows : capture_id
+  monitoring_sessions |o--o{ network_flows : session_id
+  hosts {
+    bigint id PK
+    inet ip
+    uuid capture_id FK
+    uuid session_id FK
+    datetime first_seen
+    datetime last_seen
+  }
+  captures |o--o{ hosts : capture_id
+  monitoring_sessions |o--o{ hosts : session_id
+  host_observations {
+    bigint id PK
+    bigint host_id FK
+    varchar kind
+    varchar value
+    varchar source
+  }
+  hosts ||--o{ host_observations : host_id
+  inference_runs {
+    uuid id PK
+    varchar source
+    varchar status
+    varchar error_message
+    uuid model_version_id FK
+    uuid anomaly_model_id FK
+    uuid job_id FK
+    uuid dataset_version_id FK
+    uuid capture_id FK
+    uuid session_id FK
+    uuid output_file_id FK
+  }
+  model_versions |o--o{ inference_runs : anomaly_model_id
+  captures |o--o{ inference_runs : capture_id
+  model_versions ||--o{ inference_runs : model_version_id
+  monitoring_sessions |o--o{ inference_runs : session_id
+  predictions {
+    bigint id PK
+    uuid run_id FK
+    uuid model_version_id FK
+    bigint row
+    bigint flow_id FK
+    varchar predicted
+    float confidence
+  }
+  network_flows |o--o{ predictions : flow_id
+  model_versions ||--o{ predictions : model_version_id
+  inference_runs ||--o{ predictions : run_id
+  prediction_feedback {
+    integer id PK
+    bigint prediction_id FK
+    varchar verdict
+    varchar note
+    datetime created_at
+  }
+  predictions ||--o{ prediction_feedback : prediction_id
+  anomaly_results {
+    bigint id PK
+    uuid detector_id FK
+    uuid run_id FK
+    bigint row
+    bigint prediction_id FK
+    bigint flow_id FK
+    float score
+    float threshold
+  }
+  model_versions ||--o{ anomaly_results : detector_id
+  network_flows |o--o{ anomaly_results : flow_id
+  predictions |o--o{ anomaly_results : prediction_id
+  inference_runs ||--o{ anomaly_results : run_id
+  explanations {
+    uuid id PK
+    varchar cache_key
+    varchar method
+    uuid model_version_id FK
+    uuid feature_schema_id FK
+    bigint prediction_id FK
+    jsonb parameters
+  }
+  model_versions ||--o{ explanations : model_version_id
+  predictions |o--o{ explanations : prediction_id
+  model_versions {
+    uuid id PK
+    varchar name
+    integer version
+    varchar kind
+    uuid run_id FK
+    uuid dataset_version_id FK
+    uuid split_id FK
+    uuid feature_schema_id FK
+    uuid artifact_file_id FK
+  }
+  detection_rules {
+    uuid id PK
+    varchar name
+    varchar kind
+    varchar status
+  }
+  detection_rule_versions {
+    uuid id PK
+    uuid rule_id FK
+    integer version
+    varchar description
+    varchar severity
+  }
+  detection_rules ||--o{ detection_rule_versions : rule_id
+  detection_runs {
+    uuid id PK
+    varchar origin
+    varchar status
+    boolean creates_alerts
+    uuid capture_id FK
+    uuid session_id FK
+    uuid inference_run_id FK
+  }
+  captures |o--o{ detection_runs : capture_id
+  inference_runs |o--o{ detection_runs : inference_run_id
+  monitoring_sessions |o--o{ detection_runs : session_id
+  rule_executions {
+    bigint id PK
+    uuid run_id FK
+    uuid rule_version_id FK
+    bigint flows_evaluated
+    bigint matches
+    bigint undetermined
+  }
+  detection_rule_versions |o--o{ rule_executions : rule_version_id
+  detection_runs ||--o{ rule_executions : run_id
+  detection_events {
+    bigint id PK
+    varchar fingerprint
+    uuid run_id FK
+    varchar source
+    varchar detection_type
+    uuid model_version_id FK
+    uuid rule_version_id FK
+    uuid capture_id FK
+    uuid session_id FK
+    bigint flow_id FK
+    bigint prediction_id FK
+    bigint anomaly_id FK
+  }
+  anomaly_results |o--o{ detection_events : anomaly_id
+  captures |o--o{ detection_events : capture_id
+  network_flows |o--o{ detection_events : flow_id
+  model_versions |o--o{ detection_events : model_version_id
+  predictions |o--o{ detection_events : prediction_id
+  detection_rule_versions |o--o{ detection_events : rule_version_id
+  detection_runs ||--o{ detection_events : run_id
+  monitoring_sessions |o--o{ detection_events : session_id
+  detection_flows {
+    bigint detection_id PK, FK
+    bigint flow_id PK, FK
+  }
+  detection_events ||--o{ detection_flows : detection_id
+  network_flows ||--o{ detection_flows : flow_id
+  alerts {
+    uuid id PK
+    bigint detection_id FK
+    uuid group_id FK
+    varchar title
+    varchar description
+    varchar severity
+  }
+  detection_events ||--o| alerts : detection_id
+  alert_groups ||--o{ alerts : group_id
+  alert_groups {
+    uuid id PK
+    varchar correlation_key
+    varchar title
+    varchar source
+    uuid capture_id FK
+    uuid session_id FK
+  }
+  captures |o--o{ alert_groups : capture_id
+  monitoring_sessions |o--o{ alert_groups : session_id

@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, File, Form, Query, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 from fastapi.encoders import jsonable_encoder
+from pydantic import AwareDatetime
 from sqlalchemy import select
 
 from app.api.deps import Address, Db, Paging
@@ -34,6 +35,7 @@ from app.schemas.ml import (
     CaptureDetail,
     CaptureOut,
     ExplanationSummary,
+    FlowListItem,
     FlowSummary,
     LiveIn,
     ModelSummary,
@@ -99,7 +101,7 @@ def read_packets(
             "packets": captures.read_packets(capture, offset, limit)}
 
 
-@flow_routes.get("", response_model=Page[FlowSummary])
+@flow_routes.get("", response_model=Page[FlowListItem])
 def list_flows(
     db: Db,
     paging: Paging,
@@ -110,6 +112,8 @@ def list_flows(
     port: Annotated[int | None, Query(ge=0, le=65535)] = None,
     predicted: Annotated[str | None, Query(max_length=100)] = None,
     anomalous: bool | None = None,
+    time_from: AwareDatetime | None = None,
+    time_to: AwareDatetime | None = None,
 ):
     """Without session_id, only flows of the original capture analysis are listed, not those of replays."""
     stmt = select(NetworkFlow)
@@ -129,8 +133,13 @@ def list_flows(
         stmt = stmt.where(NetworkFlow.id.in_(_original_predictions(Prediction.flow_id).where(Prediction.predicted == predicted)))
     if anomalous is not None:
         stmt = stmt.where(NetworkFlow.id.in_(select(AnomalyResult.flow_id).where(AnomalyResult.is_anomaly.is_(anomalous))))
+    if time_from:
+        stmt = stmt.where(NetworkFlow.started_at >= time_from)
+    if time_to:
+        stmt = stmt.where(NetworkFlow.started_at < time_to)
     sortable = {"started_at": NetworkFlow.started_at, "duration_us": NetworkFlow.duration_us, "wire_bytes": NetworkFlow.wire_bytes}
-    return paginate(db, stmt, paging, sortable, "started_at")
+    page = paginate(db, stmt, paging, sortable, "started_at")
+    return {**page, "items": captures.with_results(db, page["items"])}
 
 
 def _original_predictions(*columns):
@@ -172,7 +181,7 @@ def inspect_flow(db: Db, flow_id: int) -> dict[str, Any]:
         "anomaly": AnomalyOut.model_validate(anomaly) if anomaly else None,
         "source_capture": CaptureOut.model_validate(capture) if capture else None,
         "session_id": flow.session_id,
-        "related_flows_between_same_hosts": [FlowSummary.model_validate(f) for f in related],
+        "related_flows_between_same_hosts": captures.with_results(db, related),
         "unavailable": {
             **({} if prediction else {"prediction": reason}),
             **({} if anomaly else {"anomaly": reason}),

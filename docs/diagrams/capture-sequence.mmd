@@ -1,0 +1,26 @@
+sequenceDiagram
+  actor A as Analyst
+  participant W as Web interface
+  participant P as API
+  participant D as PostgreSQL
+  participant J as Job process
+  A->>W: Choose a capture file
+  W->>P: POST /captures
+  P->>P: Check type and size, store the file
+  P->>D: Capture and job
+  P-->>W: Capture id and job id
+  P->>J: Job manager starts the job
+  loop For each batch of packets
+    J->>J: Build flows and their 36 features
+    J->>D: Flows
+    J->>D: Predictions and anomaly scores
+    J->>D: Detections, alerts and groups
+  end
+  J->>D: Window rules and built-in checks, hosts, totals
+  J->>D: Job completed
+  loop Until the job ends
+    W->>P: GET /jobs/{id}
+    P-->>W: Progress
+  end
+  W->>P: GET flows, detections, hosts
+  P-->>W: Stored results

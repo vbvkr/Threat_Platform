@@ -1,5 +1,11 @@
-"""Writes docs/API_REFERENCE.md from the application's own OpenAPI description: python -m app.api_reference"""
+"""Writes docs/API_REFERENCE.md from the application's own OpenAPI description: python -m app.api_reference
 
+`--openapi <file>` writes the description itself instead. The web interface generates its types from it.
+"""
+
+import argparse
+import json
+from pathlib import Path
 from typing import Any
 
 from app.core.config import PROJECT_ROOT
@@ -102,5 +108,13 @@ def build() -> str:
 
 
 if __name__ == "__main__":
-    write_text_atomic(TARGET, build())
-    print(f"Wrote {TARGET}")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--openapi", type=Path, help="write the OpenAPI description to this file instead")
+    target = parser.parse_args().openapi
+    if target:
+        from app.main import app
+
+        write_text_atomic(target, json.dumps(app.openapi(), indent=1, sort_keys=True) + "\n")
+    else:
+        write_text_atomic(TARGET, build())
+    print(f"Wrote {target or TARGET}")

@@ -6,6 +6,7 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Depends, Path, Query, Response
 from pydantic import AwareDatetime
 from sqlalchemy import or_, select
+from sqlalchemy.orm import Session
 
 from app.api.deps import Address, Db, Paging
 from app.core.errors import AppError
@@ -13,9 +14,10 @@ from app.database.listing import paginate
 from app.detection.conditions import OPERATOR_HELP, describe_fields
 from app.models import Host, HostObservation, NetworkFlow, SearchExecution, SavedSearch
 from app.schemas.api import Page
-from app.schemas.ml import FlowSummary
+from app.schemas.ml import FlowListItem, FlowSummary
 from app.schemas.soc import (
     AlertOut,
+    DetectionSource,
     DetectionSummary,
     HostDetail,
     HostOut,
@@ -66,10 +68,11 @@ def read_host(db: Db, host_id: int):
     return {**HostOut.model_validate(host).model_dump(), "related": assets.describe(db, host)}
 
 
-@host_routes.get("/{host_id}/flows", response_model=Page[FlowSummary])
+@host_routes.get("/{host_id}/flows", response_model=Page[FlowListItem])
 def host_flows(db: Db, host_id: int, paging: Paging):
     F = NetworkFlow
-    return paginate(db, assets.flows_of(assets.get_host(db, host_id)), paging, {"started_at": F.started_at, "wire_bytes": F.wire_bytes}, "started_at")
+    page = paginate(db, assets.flows_of(assets.get_host(db, host_id)), paging, {"started_at": F.started_at, "wire_bytes": F.wire_bytes}, "started_at")
+    return {**page, "items": captures.with_results(db, page["items"])}
 
 
 @topology_routes.get("", summary="Nodes and edges for Cytoscape.js")
@@ -88,7 +91,9 @@ def read_topology(
 
 # ---------------------------------------------------------------- hunting
 
-def _page(result: dict[str, Any]) -> dict[str, Any]:
+def _page(db: Session, result: dict[str, Any]) -> dict[str, Any]:
+    if result["entity"] == "flows":
+        return {**result, "items": captures.with_results(db, result["items"])}
     schema = ENTITY_SCHEMA[result["entity"]]
     return {**result, "items": [schema.model_validate(r) for r in result["items"]]}
 
@@ -102,7 +107,7 @@ def read_fields() -> dict[str, Any]:
 @hunting_routes.post("/search", summary="Run a structured query")
 def search(db: Db, body: HuntIn) -> dict[str, Any]:
     """Returns the usual page with `entity` and `milliseconds`. Items look like those of the entity's list endpoint."""
-    return _page(hunting.run(db, body.query, body.page, body.page_size))
+    return _page(db, hunting.run(db, body.query, body.page, body.page_size))
 
 
 @hunting_routes.post("/export", response_class=Response, summary="Export a query as CSV")
@@ -162,7 +167,7 @@ def delete_saved(db: Db, search_id: uuid.UUID):
 def run_saved(db: Db, search_id: uuid.UUID, page: Annotated[int, Query(ge=1, le=1_000_000)] = 1,
               page_size: Annotated[int, Query(ge=1, le=200)] = 25) -> dict[str, Any]:
     saved = hunting.get_saved(db, search_id)
-    return _page(hunting.run(db, HuntQuery.model_validate(saved.query), page, page_size, saved.id))
+    return _page(db, hunting.run(db, HuntQuery.model_validate(saved.query), page, page_size, saved.id))
 
 
 @hunting_routes.get("/connections/{kind}/{record_id}", summary="Connected records as Cytoscape.js elements")
@@ -194,8 +199,9 @@ def read_timeline(
 
 
 def _window(time_from: AwareDatetime | None = None, time_to: AwareDatetime | None = None, origin: Literal["capture", "live"] | None = None,
-            capture_id: uuid.UUID | None = None, session_id: uuid.UUID | None = None) -> analytics.Window:
-    return analytics.Window(time_from, time_to, origin, capture_id, session_id)
+            capture_id: uuid.UUID | None = None, session_id: uuid.UUID | None = None, source: DetectionSource | None = None,
+            severity: Severity | None = None, detection_type: Annotated[str | None, Query(max_length=120)] = None) -> analytics.Window:
+    return analytics.Window(time_from, time_to, origin, capture_id, session_id, source, severity, detection_type)
 
 
 Window = Annotated[analytics.Window, Depends(_window)]
@@ -209,7 +215,8 @@ def read_overview(db: Db, window: Window) -> dict[str, Any]:
 
 
 @analytics_routes.get("/trends", summary="Traffic, predictions, anomalies, detections and alerts over time")
-def read_trends(db: Db, window: Window, interval: Literal["minute", "hour", "day", "week"] = "hour") -> dict[str, Any]:
+def read_trends(db: Db, window: Window, interval: Literal["auto", "minute", "hour", "day", "week"] = "hour") -> dict[str, Any]:
+    """`auto` chooses the shortest interval that gives at most 200 points. The answer names the interval."""
     return analytics.trends(db, window, interval)
 
 

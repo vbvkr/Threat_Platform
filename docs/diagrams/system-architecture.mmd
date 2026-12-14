@@ -1,0 +1,26 @@
+flowchart TB
+  user(["Analyst in the browser"])
+  subgraph pc["This computer. Every server listens on 127.0.0.1 only"]
+    web["Web interface<br/>Next.js, port 3000"]
+    subgraph api["API process, port 8000"]
+      routes["FastAPI routes /api/v1<br/>validation, origin and host checks"]
+      services["Services<br/>datasets, models, detection, cases, reports"]
+      live["Live capture thread<br/>reads the network card after an<br/>explicit start, needs Npcap"]
+      manager["Job manager<br/>one job at a time"]
+    end
+    job["Job process<br/>profiling, training, scoring,<br/>capture analysis, replay, validation"]
+    db[("PostgreSQL<br/>port 5433")]
+    files[("storage folder<br/>models, splits, captures,<br/>results, evidence, reports")]
+    data[("datasets folder<br/>CIC-IDS-Collection")]
+  end
+  user -->|"HTTP and WebSocket"| routes
+  user -->|"pages"| web
+  routes --> services
+  services -->|"records and jobs"| db
+  services --> files
+  manager -->|"reads the next job"| db
+  manager -->|"starts"| job
+  job --> db
+  job --> files
+  data --> job
+  live --> db

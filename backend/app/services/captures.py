@@ -15,9 +15,10 @@ from app.core.config import get_settings
 from app.core.errors import AppError, Conflict, NotFound
 from app.database.base import utcnow
 from app.database.session import session_scope
-from app.models import Capture, HistoricalAnalysis, Job, MonitoringSession, StoredFile
+from app.models import AnomalyResult, Capture, HistoricalAnalysis, InferenceRun, Job, MonitoringSession, Prediction, StoredFile
 from app.network.flows import CAPTURE_END
 from app.network.packets import LINK_TYPES, CaptureFile, detect_format, dissect
+from app.schemas.ml import FlowListItem
 from app.services import cases, jobs
 from app.services.flow_pipeline import FlowPipeline, clear_previous
 from app.services.flow_time import to_datetime
@@ -26,6 +27,25 @@ SUFFIXES = {".pcap", ".pcapng", ".cap"}
 MAX_PACKET_OFFSET = 200_000
 EXPIRE_EVERY_US = 5_000_000
 MAX_REPLAY_PAUSE = 1.0
+
+
+def with_results(session: Session, flows) -> list[FlowListItem]:
+    """The flows of one page with their class and anomaly result. Historical re-analyses are not mixed in."""
+    ids = [f.id for f in flows]
+    original = InferenceRun.source != "reanalysis"
+    predictions = {i: (c, p) for i, c, p in session.execute(
+        select(Prediction.flow_id, Prediction.predicted, Prediction.confidence).join(InferenceRun, Prediction.run_id == InferenceRun.id)
+        .where(Prediction.flow_id.in_(ids), original))}
+    anomalies = dict(session.execute(
+        select(AnomalyResult.flow_id, AnomalyResult.is_anomaly).join(InferenceRun, AnomalyResult.run_id == InferenceRun.id)
+        .where(AnomalyResult.flow_id.in_(ids), original)).all())
+    items = []
+    for flow in flows:
+        item = FlowListItem.model_validate(flow)
+        item.predicted, item.confidence = predictions.get(flow.id, (None, None))
+        item.is_anomaly = anomalies.get(flow.id)
+        items.append(item)
+    return items
 
 
 def get_capture(session: Session, capture_id: uuid.UUID) -> Capture:

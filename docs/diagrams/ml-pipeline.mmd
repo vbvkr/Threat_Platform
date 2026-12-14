@@ -1,0 +1,14 @@
+flowchart LR
+  raw["CIC-IDS-Collection<br/>9,167,581 rows"] --> clean["Remove repeated and<br/>contradicting rows"]
+  clean --> split["Split by label and blocks<br/>seed 20261214"]
+  split --> train["Training part<br/>419,807 rows"]
+  split --> val["Validation part<br/>89,952 rows"]
+  split --> test["Test part<br/>90,240 rows"]
+  train --> fit["Fit input pipeline<br/>and model"]
+  fit --> check["Calibrate and compare"]
+  val --> check
+  check --> cand["Candidate version<br/>with SHA-256"]
+  cand --> reg["Registered"]
+  reg --> once["Test score, once"]
+  test --> once
+  once --> act["Active model<br/>per slot"]

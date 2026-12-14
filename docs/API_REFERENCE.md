@@ -631,9 +631,12 @@ Returns 200: [PredictionOut](#predictionout)
 
 Download Run.
 
+The stored result file, or the same rows as CSV.
+
 | Parameter | In | Type | Notes |
 | --- | --- | --- | --- |
 | `run_id`* | path | string (uuid) |  |
+| `format` | query | `parquet` \| `csv` | default `parquet` |
 
 Returns 200: no JSON content (empty answer or file)
 
@@ -886,13 +889,15 @@ Without session_id, only flows of the original capture analysis are listed, not 
 | `port` | query | integer \| null | min 0; max 65535 |
 | `predicted` | query | string \| null | max length 100 |
 | `anomalous` | query | boolean \| null |  |
+| `time_from` | query | string (date-time) \| null |  |
+| `time_to` | query | string (date-time) \| null |  |
 | `page` | query | integer | min 1; max 1000000; default `1` |
 | `page_size` | query | integer | min 1; max 200; default `25` |
 | `sort` | query | string \| null | Column to sort by; max length 50 |
 | `order` | query | `asc` \| `desc` | default `desc` |
 | `address` | query | string \| null | Source or destination IP; max length 45 |
 
-Returns 200: [Page_FlowSummary_](#page_flowsummary_)
+Returns 200: [Page_FlowListItem_](#page_flowlistitem_)
 
 ### `GET /api/v1/flows/{flow_id}`
 
@@ -1796,7 +1801,7 @@ Host Flows.
 | `sort` | query | string \| null | Column to sort by; max length 50 |
 | `order` | query | `asc` \| `desc` | default `desc` |
 
-Returns 200: [Page_FlowSummary_](#page_flowsummary_)
+Returns 200: [Page_FlowListItem_](#page_flowlistitem_)
 
 ## Topology
 
@@ -1980,6 +1985,9 @@ Security command centre.
 | `origin` | query | `capture` \| `live` \| null |  |
 | `capture_id` | query | string (uuid) \| null |  |
 | `session_id` | query | string (uuid) \| null |  |
+| `source` | query | `model` \| `anomaly` \| `flow_rule` \| `window_rule` \| `statistic` \| `behaviour` \| null |  |
+| `severity` | query | `info` \| `low` \| `medium` \| `high` \| `critical` \| null |  |
+| `detection_type` | query | string \| null | max length 120 |
 
 Returns 200: object
 
@@ -1987,14 +1995,19 @@ Returns 200: object
 
 Traffic, predictions, anomalies, detections and alerts over time.
 
+`auto` chooses the shortest interval that gives at most 200 points. The answer names the interval.
+
 | Parameter | In | Type | Notes |
 | --- | --- | --- | --- |
-| `interval` | query | `minute` \| `hour` \| `day` \| `week` | default `hour` |
+| `interval` | query | `auto` \| `minute` \| `hour` \| `day` \| `week` | default `hour` |
 | `time_from` | query | string (date-time) \| null |  |
 | `time_to` | query | string (date-time) \| null |  |
 | `origin` | query | `capture` \| `live` \| null |  |
 | `capture_id` | query | string (uuid) \| null |  |
 | `session_id` | query | string (uuid) \| null |  |
+| `source` | query | `model` \| `anomaly` \| `flow_rule` \| `window_rule` \| `statistic` \| `behaviour` \| null |  |
+| `severity` | query | `info` \| `low` \| `medium` \| `high` \| `critical` \| null |  |
+| `detection_type` | query | string \| null | max length 120 |
 
 Returns 200: object
 
@@ -2009,6 +2022,9 @@ Detection frequency, alert decisions and most affected addresses.
 | `origin` | query | `capture` \| `live` \| null |  |
 | `capture_id` | query | string (uuid) \| null |  |
 | `session_id` | query | string (uuid) \| null |  |
+| `source` | query | `model` \| `anomaly` \| `flow_rule` \| `window_rule` \| `statistic` \| `behaviour` \| null |  |
+| `severity` | query | `info` \| `low` \| `medium` \| `high` \| `critical` \| null |  |
+| `detection_type` | query | string \| null | max length 120 |
 
 Returns 200: object
 
@@ -2029,6 +2045,9 @@ Model behaviour on operational traffic.
 | `origin` | query | `capture` \| `live` \| null |  |
 | `capture_id` | query | string (uuid) \| null |  |
 | `session_id` | query | string (uuid) \| null |  |
+| `source` | query | `model` \| `anomaly` \| `flow_rule` \| `window_rule` \| `statistic` \| `behaviour` \| null |  |
+| `severity` | query | `info` \| `low` \| `medium` \| `high` \| `critical` \| null |  |
+| `detection_type` | query | string \| null | max length 120 |
 
 Returns 200: object
 
@@ -3023,6 +3042,35 @@ Close codes: 1008 for an origin that is not allowed, 4404 for an unknown session
 | `verdict`* | string |  |
 | `created_at`* | string (date-time) |  |
 
+### FlowListItem
+
+A flow with the outcome of its original analysis. Null means that the flow was not scored.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id`* | integer |  |
+| `capture_id`* | string (uuid) \| null |  |
+| `session_id`* | string (uuid) \| null |  |
+| `src_ip`* | string |  |
+| `dst_ip`* | string |  |
+| `src_port`* | integer \| null |  |
+| `dst_port`* | integer \| null |  |
+| `protocol`* | string |  |
+| `started_at`* | string (date-time) |  |
+| `ended_at`* | string (date-time) |  |
+| `duration_us`* | integer |  |
+| `fwd_packets`* | integer |  |
+| `bwd_packets`* | integer |  |
+| `fwd_bytes`* | integer |  |
+| `bwd_bytes`* | integer |  |
+| `wire_bytes`* | integer |  |
+| `termination`* | string |  |
+| `complete`* | boolean |  |
+| `not_scored_reason`* | string \| null |  |
+| `predicted` | string \| null |  |
+| `confidence` | number \| null |  |
+| `is_anomaly` | boolean \| null |  |
+
 ### FlowSelection
 
 | Field | Type | Notes |
@@ -3487,11 +3535,11 @@ Ground truth that the analyst knows for a capture, for example from a lab protoc
 | `page_size`* | integer |  |
 | `pages`* | integer |  |
 
-### Page_FlowSummary_
+### Page_FlowListItem_
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `items`* | list of [FlowSummary](#flowsummary) |  |
+| `items`* | list of [FlowListItem](#flowlistitem) |  |
 | `total`* | integer |  |
 | `page`* | integer |  |
 | `page_size`* | integer |  |

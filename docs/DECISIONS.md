@@ -1,6 +1,6 @@
 # Decisions
 
-Phase 1 left no decision record. D1 is read from its code. D2 to D13 are from Phase 2, D14 to D25 from Phase 3.
+Phase 1 left no decision record. D1 is read from its code. D2 to D13 are from Phase 2, D14 to D25 from Phase 3, D26 to D32 from Phase 4.
 
 **D1. Splits keep neighbouring rows together.** The dataset has no source or time column, so each label is cut into
 contiguous blocks and whole blocks are assigned to a part. Exact duplicates never cross parts. Near-duplicates do,
@@ -72,3 +72,18 @@ was left alone.
 **D24. Retention is manual.** Policies are off by default, and a run needs the code of a preview of exactly the same records. Open cases protect their sources.
 
 **D25. Rule conditions become data-frame operations or bound SQL parameters** from a fixed field list. No text of a rule or search is ever executed.
+
+**D26. The browser calls the API directly.** A proxy in Next.js would add a second server with rules about uploads, downloads and WebSockets. The API already checks
+origin and host.
+
+**D27. API types are generated, not written.** `npm run api` writes `schema.d.ts` from the OpenAPI description. A changed field then breaks the type check and not a page.
+
+**D28. Filters live in the address.** A filtered list can be linked, reloaded and opened from a chart.
+
+**D29. The interface keeps detectors apart.** Confidence, anomaly score and rule values have their own names, columns and colours. Scores above the limit are never shown as percentages.
+
+**D30. Browser tests run on an emptied copy of the database.** It keeps the dataset and the models, so results are real, and the records of the user are never touched.
+
+**D31. Demonstration data is made from validation rows.** Training rows would flatter the models, and test rows must stay unused. Generated packets always carry the label DEMO.
+
+**D32. Servers are started by scripts, not as Windows services.** This needs no administrator rights, and nothing runs unless someone starts it.

@@ -1,0 +1,177 @@
+erDiagram
+  cases {
+    uuid id PK
+    integer number
+    varchar kind
+    varchar title
+  }
+  case_notes {
+    integer id PK
+    uuid case_id FK
+    varchar text
+    datetime created_at
+  }
+  cases ||--o{ case_notes : case_id
+  case_findings {
+    integer id PK
+    uuid case_id FK
+    varchar title
+    varchar description
+    varchar severity
+  }
+  cases ||--o{ case_findings : case_id
+  case_evidence {
+    uuid id PK
+    uuid case_id FK
+    varchar kind
+    varchar title
+    varchar description
+    uuid file_id FK
+  }
+  cases ||--o{ case_evidence : case_id
+  stored_files |o--o| case_evidence : file_id
+  case_links {
+    integer id PK
+    uuid case_id FK
+    varchar kind
+    uuid alert_id FK
+    bigint flow_id FK
+    bigint host_id FK
+    uuid investigation_id FK
+    jsonb snapshot
+    datetime created_at
+  }
+  alerts |o--o{ case_links : alert_id
+  cases ||--o{ case_links : case_id
+  network_flows |o--o{ case_links : flow_id
+  hosts |o--o{ case_links : host_id
+  cases |o--o{ case_links : investigation_id
+  activity_events {
+    bigint id PK
+    varchar category
+    varchar action
+    varchar title
+    uuid alert_id FK
+    uuid case_id FK
+    uuid rule_id FK
+  }
+  alerts |o--o{ activity_events : alert_id
+  cases |o--o{ activity_events : case_id
+  alerts {
+    uuid id PK
+    bigint detection_id FK
+    uuid group_id FK
+    varchar title
+    varchar description
+    varchar severity
+  }
+  network_flows {
+    bigint id PK
+    uuid capture_id FK
+    uuid session_id FK
+    inet src_ip
+    inet dst_ip
+    integer src_port
+  }
+  hosts {
+    bigint id PK
+    inet ip
+    uuid capture_id FK
+    uuid session_id FK
+    datetime first_seen
+    datetime last_seen
+  }
+  saved_searches {
+    uuid id PK
+    varchar name
+    varchar description
+    jsonb query
+  }
+  search_executions {
+    bigint id PK
+    uuid saved_search_id FK
+    jsonb query
+    bigint total
+    float milliseconds
+  }
+  saved_searches |o--o{ search_executions : saved_search_id
+  validation_runs {
+    uuid id PK
+    varchar name
+    varchar kind
+    varchar status
+    uuid job_id FK
+    uuid model_version_id FK
+    uuid split_id FK
+    uuid capture_id FK
+    uuid session_id FK
+  }
+  validation_results {
+    bigint id PK
+    uuid run_id FK
+    varchar candidate
+    varchar outcome
+    boolean correct_class
+    bigint flow_id FK
+  }
+  network_flows |o--o{ validation_results : flow_id
+  validation_runs ||--o{ validation_results : run_id
+  historical_analyses {
+    uuid id PK
+    varchar name
+    varchar status
+    varchar error_message
+    uuid job_id FK
+    uuid capture_id FK
+    uuid dataset_version_id FK
+    uuid baseline_run_id FK
+    uuid run_id FK
+    uuid model_version_id FK
+    uuid feature_schema_id FK
+    uuid changes_file_id FK
+  }
+  inference_runs ||--o{ historical_analyses : baseline_run_id
+  stored_files |o--o{ historical_analyses : changes_file_id
+  inference_runs |o--o{ historical_analyses : run_id
+  inference_runs {
+    uuid id PK
+    varchar source
+    varchar status
+    varchar error_message
+    uuid model_version_id FK
+    uuid anomaly_model_id FK
+    uuid job_id FK
+    uuid dataset_version_id FK
+    uuid capture_id FK
+    uuid session_id FK
+    uuid output_file_id FK
+  }
+  stored_files |o--o{ inference_runs : output_file_id
+  reports {
+    uuid id PK
+    varchar kind
+    varchar format
+    varchar title
+    uuid file_id FK
+  }
+  stored_files ||--o| reports : file_id
+  stored_files {
+    uuid id PK
+    varchar area
+    varchar relative_path
+    varchar original_filename
+  }
+  retention_policies {
+    varchar category PK
+    boolean enabled
+    integer keep_days
+    varchar action
+  }
+  retention_runs {
+    uuid id PK
+    jsonb policies
+    jsonb result
+    uuid archive_file_id FK
+    datetime created_at
+  }
+  stored_files |o--o{ retention_runs : archive_file_id

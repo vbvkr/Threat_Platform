@@ -1,18 +1,10 @@
 # Architecture
 
+For developers. The diagrams are drawn from the `.mmd` files (Mermaid) in [diagrams/](diagrams/).
+
 ## Overview
 
-```
-HTTP / WebSocket  ->  app/api/v1  ->  app/services  ->  PostgreSQL + storage/
-                                          |
-                                     jobs table
-                                          |
-              app/workers/manager.py  (thread in the API process, one job at a time)
-                                          |
-              python -m app.workers.run_job  (one subprocess per job)
-                                          |
-                  app/data, app/ml, app/network, app/detection
-```
+![System architecture](diagrams/system-architecture.png)
 
 The job manager starts each job in its own process, so a crash, a memory limit (4 GB) or a cancellation never
 affects the API. Live capture is the exception: it runs in a thread of the API process, because it must react at once.
@@ -51,10 +43,48 @@ affects the API. Live capture is the exception: it runs in a thread of the API p
 | `services/validation.py`, `reanalysis.py` | Validation Lab and repeated scoring with comparison |
 | `services/analytics.py`, `retention.py`, `reports.py` | Statistics, controlled removal, PDF and CSV |
 | `api_reference.py` | Generates `docs/API_REFERENCE.md` from the running code |
+| `demo.py`, `sandbox.py` | Demonstration files, and the separate copy of the platform for browser tests |
 | `benchmark.py`, `report.py` | Reproducible benchmark and the generated results document |
 
 The original `/api` routes (`backend/routes`, `backend/services`) still serve the Streamlit interface with the old
 synthetic-data model. They do not use the new registry.
+
+## Web interface (frontend)
+
+Next.js with the App Router. The pages are rendered in the browser and call the API on port 8000 directly. The Next.js server only delivers the files.
+
+| Folder | Content |
+| --- | --- |
+| `src/app/` | One folder per route. Pages are thin and use a feature |
+| `src/features/` | The content of the pages, one file per subject |
+| `src/components/ui/`, `components/*.tsx` | Basic controls, tables, filters, upload and job progress |
+| `src/components/charts/`, `graph.tsx` | ECharts and Cytoscape wrappers |
+| `src/components/shell/` | Navigation, search (Ctrl+K), background jobs |
+| `src/lib/api.ts` | The only place that calls the API: reading, actions, uploads, downloads, errors |
+| `src/lib/schema.d.ts` | Types generated from the OpenAPI description by `npm run api`. Never edit by hand |
+| `src/lib/domain.ts`, `format.ts` | Names, colours and number formats used everywhere |
+| `tests/` | Browser tests and the tools for screenshots and measurements |
+
+- A running job is polled until it ends. Monitoring sessions use the WebSocket.
+- Filters, pages and tabs are kept in the address, so every view can be linked.
+- The API decides. The interface shows `message`, `caution` and `not_scored_reason` as delivered and never calculates a verdict.
+
+## Data model
+
+48 tables. The diagrams are generated from the SQLAlchemy models and show all keys, but only the first other columns. Two further tables, `flows` and `investigations`, belong
+to the older Streamlit application and are included in the count.
+
+**Data and models**
+
+![Tables of datasets, splits, jobs and models](diagrams/er-data-and-models.png)
+
+**Network and detection**
+
+![Tables of captures, flows, predictions, detections and alerts](diagrams/er-network-and-detection.png)
+
+**Security operations**
+
+![Tables of cases, hunting, validation, reports and retention](diagrams/er-security-operations.png)
 
 ## Data model added in Phase 2 (migration 0002)
 
@@ -74,6 +104,12 @@ synthetic-data model. They do not use the new registry.
 | `network_flows` | Extracted flows; `session_id` is null for the original analysis of a capture |
 
 ## Detection flow (Phase 3)
+
+Analysis of an uploaded capture:
+
+![Sequence from upload to alerts](diagrams/capture-sequence.png)
+
+Steps inside the job:
 
 ```
 packets -> flow builder -> flows stored -> predictions and anomaly scores
@@ -105,6 +141,12 @@ Captures evaluate them at the end. Replays run the same code with `creates_alert
 | `reports` | Generated files with the model and rule versions they used |
 
 The old table `investigations` belongs to the Streamlit application (`/api/investigations`). The new investigations are in `cases`.
+
+## States
+
+Investigations have the states of incidents without *Contained*, and can go back from *In progress* to *Open*.
+
+![States of alerts, incidents and rules](diagrams/states.png)
 
 ## Model life cycle
 

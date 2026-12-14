@@ -307,7 +307,7 @@ def test_alert_filters_sorting_and_pages(client, capture):
     assert ranks == sorted(ranks, reverse=True) and "info" not in {a["severity"] for a in everything["items"]}
     page = get(client, "/alerts", capture_id=capture["id"], page_size=2, page=2, sort="severity")
     assert [a["id"] for a in page["items"]] == [a["id"] for a in everything["items"][2:4]] and page["total"] == everything["total"]
-    assert get(client, "/alerts", search="Many ports (", capture_id=capture["id"])["total"] == 1
+    assert get(client, "/alerts", search="Many ports: from", capture_id=capture["id"])["total"] == 1
     assert get(client, "/alerts", address=SCANNER, severity="high", capture_id=capture["id"])["total"] == 1
     assert get(client, "/alerts", time_to="2020-01-01T00:00:00Z")["total"] == 0
     assert client.get(f"{API}/alerts", params={"time_to": "2020-01-01T00:00:00"}).status_code == 422
@@ -436,6 +436,19 @@ def cases(client, capture, scan_alert) -> dict:
     investigation = post(client, "/investigations", {"title": "Port scan", "severity": "high", "owner": "Night shift", "alert_ids": [scan_alert["id"]]}, 201)
     incident = post(client, "/incidents", {"title": "Reconnaissance", "severity": "high", "investigation_ids": [investigation["id"]]}, 201)
     return {"investigation": investigation, "incident": incident}
+
+
+def test_flow_lists_show_the_original_outcome(client, capture):
+    items = get(client, "/flows", capture_id=capture["id"], page_size=200)["items"]
+    scored = [f for f in items if not f["not_scored_reason"]]
+    assert scored and all(f["predicted"] and 0 < f["confidence"] <= 1 for f in scored)
+    assert all(f["predicted"] is None and f["confidence"] is None for f in items if f["not_scored_reason"])
+    flow = scored[0]
+    detail = get(client, f"/flows/{flow['id']}")
+    assert detail["prediction"]["predicted"] == flow["predicted"]
+    assert all("predicted" in f for f in detail["related_flows_between_same_hosts"])
+    later = get(client, "/flows", capture_id=capture["id"], time_from="2100-01-01T00:00:00Z")
+    assert later["total"] == 0
 
 
 def test_investigation_workflow(client, capture, scan_alert, cases):
@@ -681,9 +694,22 @@ def test_overview_matches_the_records(client, capture, cases):
     assert empty["traffic"]["flows"] == empty["alerts"]["total"] == 0
 
 
+def test_detection_filters_limit_alerts_but_not_traffic(client, capture):
+    everything = get(client, "/analytics/overview", capture_id=capture["id"])
+    for name in ("source", "severity", "detection_type"):
+        alert = get(client, "/alerts", capture_id=capture["id"])["items"][0]
+        value = alert["severity"] if name == "severity" else alert["detection"][name]
+        overview = get(client, "/analytics/overview", capture_id=capture["id"], **{name: value})
+        assert overview["alerts"]["total"] == get(client, "/alerts", capture_id=capture["id"], **{name: value})["total"] > 0
+        assert overview["traffic"] == everything["traffic"] and overview["predictions"] == everything["predictions"]
+    assert client.get(f"{API}/analytics/overview", params={"source": "guess"}).status_code == 422
+
+
 def test_trends_add_up(client, capture):
     trends = get(client, "/analytics/trends", capture_id=capture["id"], interval="minute")
     assert sum(p["flows"] for p in trends["traffic"]) == 44
+    assert get(client, "/analytics/trends", capture_id=capture["id"], interval="auto")["traffic"] == trends["traffic"]
+    assert get(client, "/analytics/trends", time_to="2020-01-01T00:00:00Z", interval="auto")["traffic"] == []
     assert sum(p["count"] for p in trends["alerts"]) == get(client, "/alerts", capture_id=capture["id"])["total"]
     statistics = get(client, "/analytics/detections", capture_id=capture["id"])
     assert sum(f["count"] for f in statistics["frequency"]) == get(client, "/detections", capture_id=capture["id"])["total"]

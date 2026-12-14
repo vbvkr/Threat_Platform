@@ -1,5 +1,8 @@
 # API examples
 
+**Added after the recording:** flows in `GET /flows`, `GET /hosts/{id}` and `POST /hunting/search` also have `predicted`, `confidence` and `is_anomaly` (each `null`
+if the flow was not scored), and titles of window alerts read "Many ports: from 10.0.0.1 to 10.0.0.2 port 22". [API_REFERENCE.md](API_REFERENCE.md) is always current.
+
 Recorded on 2026-12-14 from the running server with the active models and generated traffic. The traffic, rules and cases were test data and have been removed, so the ids no longer exist.
 Lists are cut after one entry. Paths are below `/api/v1`. The order of keys inside stored JSON objects means nothing; sort distributions by value before showing them.
 
