@@ -5,6 +5,7 @@ import createClient, { type MaybeOptionalInit } from "openapi-fetch";
 import type { PathsWithMethod } from "openapi-typescript-helpers";
 import { toast } from "sonner";
 
+import { demoFetch, ONLINE_DEMO } from "./online-demo";
 import type { components, paths } from "./schema";
 
 export type Schemas = components["schemas"];
@@ -37,7 +38,7 @@ export async function toError(response: Response): Promise<ApiError> {
 async function request(input: Request): Promise<Response> {
   let response: Response;
   try {
-    response = await fetch(input);
+    response = await (ONLINE_DEMO ? demoFetch(input) : fetch(input));
   } catch (cause) {
     if (cause instanceof DOMException && cause.name === "AbortError") throw cause;
     throw new ApiError(`No connection to the analysis server at ${apiUrl()}.`, OFFLINE, 0);
@@ -142,6 +143,7 @@ export interface UploadState {
 
 /** Multipart upload with real progress from the browser, which fetch cannot report. */
 export function upload<R>(path: string, fields: Record<string, string | File | undefined>, onProgress: (s: UploadState) => void, signal?: AbortSignal): Promise<R> {
+  if (ONLINE_DEMO) return Promise.reject(new ApiError("The online demonstration is read only. Install ThreatPlatform to upload your own files.", "read_only_demo", 403));
   return new Promise((resolve, reject) => {
     const form = new FormData();
     for (const [name, value] of Object.entries(fields)) if (value !== undefined && value !== "") form.append(name, value);

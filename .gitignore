@@ -25,6 +25,8 @@ storage/
 output/pdf/verification_page_*.png
 frontend/node_modules/
 frontend/.next/
+frontend/out/
+frontend/public/recorded/
 frontend/test-results/
 demo/
 frontend/*.tsbuildinfo

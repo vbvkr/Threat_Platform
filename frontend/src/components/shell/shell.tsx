@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Tip } from "@/components/ui/overlay";
 import { OFFLINE, useGet } from "@/lib/api";
 import { compact } from "@/lib/format";
+import { ONLINE_DEMO, REPOSITORY } from "@/lib/online-demo";
 import { cn } from "@/lib/utils";
 
 import { Activity } from "./activity";
@@ -17,6 +18,9 @@ import { CommandPalette } from "./command-palette";
 import { currentItem, NAVIGATION } from "./navigation";
 
 const Crumb = createContext<(label: string | undefined) => void>(() => {});
+
+/** Static pages have a slash at the end of their address. */
+const usePath = () => usePathname().replace(/(.)\/$/, "$1");
 
 /** Detail pages name the open record in the breadcrumb and in the tab title. */
 export function useCrumb(label: string | undefined) {
@@ -40,7 +44,7 @@ function Mark() {
 }
 
 function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
-  const path = usePathname();
+  const path = usePath();
   const active = currentItem(path);
   const fresh = useGet("/api/v1/alerts", { params: { query: { status: "new", page_size: 1 } } }, { refetchInterval: 15_000 });
   return (
@@ -72,7 +76,7 @@ function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
 }
 
 export function Shell({ children, defaultCollapsed }: { children: ReactNode; defaultCollapsed: boolean }) {
-  const path = usePathname();
+  const path = usePath();
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [mobile, setMobile] = useState(false);
   const [palette, setPalette] = useState(false);
@@ -161,6 +165,12 @@ export function Shell({ children, defaultCollapsed }: { children: ReactNode; def
               <PlugZap className="size-4 shrink-0 text-critical" aria-hidden />
               The analysis server does not answer. Data on screen may be out of date; the page reconnects by itself.
             </div>
+          )}
+          {ONLINE_DEMO && (
+            <p className="border-b border-accent/25 bg-accent/[0.06] px-4 py-2 text-sm text-soft lg:px-6">
+              Online demonstration with recorded results of a generated laboratory capture. It is read only.{" "}
+              <a href={REPOSITORY} className="text-accent hover:underline">Source code and installation</a>
+            </p>
           )}
           <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[112rem] flex-1 space-y-5 px-4 py-5 focus:outline-none lg:px-6">{children}</main>
         </div>

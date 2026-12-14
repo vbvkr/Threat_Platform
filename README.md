@@ -5,6 +5,9 @@ models trained on CIC-IDS-Collection, explains the predictions, runs detection r
 
 ![Command Centre](docs/screenshots/01-command-centre.png)
 
+**[Open the online demonstration](https://vbvkr.github.io/Threat_Platform/)**. It shows recorded results of a generated laboratory capture and is read only.
+Uploads, training, rules, cases and reports need a local installation.
+
 ## Start
 
 First installation (Python 3.11, Node.js 20.9 or newer and PostgreSQL are needed; see [docs/INSTALLATION.md](docs/INSTALLATION.md)):
