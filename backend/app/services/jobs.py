@@ -8,7 +8,17 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import Conflict, NotFound
 from app.database.base import utcnow
-from app.models import Dataset, DatasetVersion, Job
+from app.models import (
+    Capture,
+    Dataset,
+    DatasetVersion,
+    DetectionRun,
+    HistoricalAnalysis,
+    InferenceRun,
+    Job,
+    MonitoringSession,
+    ValidationRun,
+)
 
 ACTIVE = ("pending", "running")
 
@@ -44,6 +54,8 @@ def finish(
     job.status, job.result = status, result
     job.error_code, job.error_message = error_code, error_message
     job.completed_at, job.pid, job.run_token = utcnow(), None, None
+    if status != "completed":
+        _close_owner(session, job, status, error_message)
     version_id = job.payload.get("dataset_version_id")
     if status == "completed" or job.type != "dataset_profile" or not version_id:
         return
@@ -52,6 +64,38 @@ def finish(
     if version and version.status != "ready":
         version.status = "failed" if status == "failed" else "pending"
         version.status_message = error_message or "Processing was cancelled. Run the profile again."
+
+
+def _close_owner(session: Session, job: Job, status: str, message: str | None) -> None:
+    """Records with their own status must not stay "running" when their job ends early."""
+    now = utcnow()
+    unfinished = select(InferenceRun).where(InferenceRun.job_id == job.id, InferenceRun.status.in_(ACTIVE))
+    for run in session.scalars(unfinished):
+        run.status, run.error_message, run.completed_at = status, message, now
+    for model in (ValidationRun, HistoricalAnalysis):
+        for owner in session.scalars(select(model).where(model.job_id == job.id, model.status.in_(ACTIVE))):
+            owner.status, owner.error_message, owner.completed_at = status, message, now
+    replays = list(session.scalars(select(MonitoringSession).where(MonitoringSession.job_id == job.id)))
+    if job.type in ("capture_analyse", "capture_replay", "detection_run", "validation_run"):
+        # Live sessions also have running checks, but they belong to the server and not to a job.
+        checks = select(DetectionRun).where(DetectionRun.status == "running")
+        if replays:
+            checks = checks.where(DetectionRun.session_id.in_([r.id for r in replays]))
+        elif session_id := job.payload.get("session_id"):
+            checks = checks.where(DetectionRun.session_id == uuid.UUID(session_id))
+        else:
+            capture_id = job.payload.get("capture_id")
+            checks = checks.where(DetectionRun.capture_id == (uuid.UUID(capture_id) if capture_id else None), DetectionRun.session_id.is_(None))
+        for run in session.scalars(checks):
+            run.status, run.error_message, run.completed_at = status, message, now
+    if job.type == "capture_analyse":
+        capture = session.get(Capture, uuid.UUID(job.payload["capture_id"]))
+        if capture:
+            capture.status, capture.status_message = "failed", message
+    for replay in replays:
+        if replay.status in ACTIVE:
+            replay.status = "stopped" if status == "cancelled" else "failed"
+            replay.error_message, replay.ended_at = message, now
 
 
 def request_cancel(session: Session, job_id: uuid.UUID) -> Job:

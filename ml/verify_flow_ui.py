@@ -1,26 +1,21 @@
-﻿"""Verify Streamlit controls against real FastAPI handlers and an isolated database."""
+"""Verify Streamlit controls against real FastAPI handlers and an isolated database."""
 import sys,json
 from unittest.mock import patch
 import pandas as pd
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 from fastapi.testclient import TestClient
 from ml.generate_dataset import ROOT
 sys.path.insert(0,str(ROOT/'backend')); sys.path.insert(0,str(ROOT/'app'))
-import db,api
-from models import Base
-from main import app
+import api
+from app.database.temporary import temporary_environment
+from app.main import create_app
 from streamlit.testing.v1 import AppTest
 
 def verify():
-    engine=create_engine('sqlite://',connect_args={'check_same_thread':False},poolclass=StaticPool)
-    Base.metadata.create_all(engine); Session=sessionmaker(bind=engine)
-    def get_db():
-        with Session() as session: yield session
-    original=db.engine; db.engine=engine; app.dependency_overrides[db.get_db]=get_db
+    with temporary_environment(): run_checks(create_app())
+
+def run_checks(app):
     events=[]
-    with TestClient(app) as client:
+    with TestClient(app,base_url="http://127.0.0.1") as client:
         class Upload:
             name='Synthetic integration validation.csv'
             def getvalue(self): return pd.read_csv(ROOT/'datasets/threatscope_dataset.csv',nrows=140).to_csv(index=False).encode()
@@ -52,7 +47,6 @@ def verify():
             next(b for b in ui.button if b.label=='Calculate individual SHAP explanation').click().run(); assert not ui.exception
             ui.switch_page('pages/5_Reports.py').run(); assert not ui.exception
             next(b for b in ui.button if b.label=='Generate PDF report').click().run(); assert not ui.exception
-    app.dependency_overrides.clear(); db.engine=original
     assert all(e['status']<400 for e in events)
     result={'status':'passed','isolated_database':True,'http_events':events,'browser_visual_review':'Blocked: computer-use URL verification unavailable'}
     (ROOT/'ml/results/flow_ui_verification.json').write_text(json.dumps(result,indent=2)); print('Passed upload client, result panels, SHAP buttons, pagination, filters, feature comparisons, CSV export and PDF download controls:',len(events),'API calls')

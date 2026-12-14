@@ -39,6 +39,18 @@ class Settings(BaseSettings):
     job_max_memory_mb: int = Field(4096, ge=256)
     job_max_attempts: int = Field(2, ge=1)
 
+    # Machine learning. Rows beyond the limit stay in the run's Parquet output.
+    stored_predictions_per_run: int = Field(5_000, ge=0, le=100_000)
+    max_queued_training_jobs: int = Field(20, ge=1)
+    training_threads: int = Field(6, ge=1, le=64)
+
+    # Packet captures and live monitoring
+    max_capture_mb: int = Field(256, ge=1)
+    max_capture_packets: int = Field(5_000_000, ge=1)
+    max_capture_flows: int = Field(200_000, ge=1)
+    live_queue_packets: int = Field(20_000, ge=100)
+    live_max_flows: int = Field(20_000, ge=100)
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [v.strip().rstrip("/") for v in self.cors_origins.split(",") if v.strip()]

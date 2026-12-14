@@ -50,6 +50,15 @@ class JobContext:
             raise JobCancelled
 
 
+def _handler(job_type: str):
+    if job_type in HANDLERS:
+        return HANDLERS[job_type]
+    # Imported on demand: dataset jobs do not need the machine learning libraries.
+    from app.workers.ml_handlers import ML_HANDLERS
+
+    return ML_HANDLERS[job_type]
+
+
 def _heartbeat(ctx: JobContext) -> None:
     """Show liveness, and stop this process if the server that started it has gone."""
     parent = os.environ.get("TP_PARENT_PID")
@@ -79,7 +88,7 @@ def run(job_id: uuid.UUID, token: uuid.UUID) -> int:
     threading.Thread(target=_heartbeat, args=(ctx,), daemon=True).start()
     outcome: dict = {"status": "completed"}
     try:
-        outcome["result"] = HANDLERS[job_type](ctx, payload)
+        outcome["result"] = _handler(job_type)(ctx, payload)
     except JobCancelled:
         outcome = {"status": "cancelled", "error_code": "cancelled", "error_message": "Cancelled while running."}
     except AppError as exc:

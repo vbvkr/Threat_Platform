@@ -1,4 +1,4 @@
-﻿"""Integration verification uses an isolated temporary database, never user cases."""
+"""Integration verification uses an isolated temporary database, never user cases."""
 import sys, json, tempfile, hashlib
 from pathlib import Path
 import numpy as np
@@ -7,22 +7,14 @@ import joblib
 from ml.generate_dataset import ROOT
 sys.path.insert(0,str(ROOT/'backend'))
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
-import db
-from models import Base
-from main import app
+from app.database.temporary import temporary_environment
+from app.main import create_app
 from services.predictor import predictor
 
 def verify():
-    engine=create_engine('sqlite://',connect_args={'check_same_thread':False},poolclass=StaticPool)
-    Base.metadata.create_all(engine); Session=sessionmaker(bind=engine)
-    def test_db():
-        with Session() as session: yield session
-    app.dependency_overrides[db.get_db]=test_db
-    # lifespan migration must target this isolated database too.
-    original=db.engine; db.engine=engine
+    with temporary_environment(): run_checks(create_app())
+
+def run_checks(app):
     checks=[]
     df=pd.read_csv(ROOT/'datasets/threatscope_dataset.csv')
     split=np.load(ROOT/'ml/results/split_indices.npz'); assert not set(split['train']) & set(split['test'])
@@ -34,7 +26,7 @@ def verify():
         predicted=np.asarray(bundle['classes'])[bundle['model'].predict(X).astype(int)]
         assert abs(np.mean(predicted==y)-row['Accuracy'])<1e-12
     checks.append('All six saved model accuracies independently reproduced')
-    with TestClient(app) as client:
+    with TestClient(app,base_url="http://127.0.0.1") as client:
         assert client.get('/health').json()['total_features']==28
         records=df.head(120).drop(columns='Label'); content=records.to_csv(index=False)
         response=client.post('/api/investigations',files={'file':('test.csv',content,'text/csv')}); assert response.status_code==201,response.text
@@ -77,7 +69,6 @@ def verify():
         assert client.delete(f'/api/investigations/{identifier}').status_code==200
         assert client.get(f'/api/investigations/{identifier}').status_code==404
         checks.append('Investigation deletion and not-found response')
-    db.engine=original; app.dependency_overrides.clear()
     report={'status':'passed','checks':checks,'user_database_modified':False}
     (ROOT/'ml/results/verification.json').write_text(json.dumps(report,indent=2)); print(json.dumps(report,indent=2))
 if __name__=='__main__': verify()

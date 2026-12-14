@@ -14,13 +14,14 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api.v1 import datasets, jobs, registry
+from app.api.v1 import analysis, cases, datasets, detection, inference, jobs, ml, network, operations, registry
 from app.core.config import BACKEND_DIR, get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import LocalRequestGuardMiddleware, RequestContextMiddleware
 from app.core.storage import ensure_areas
 from app.database.session import get_engine
+from app.services import monitoring
 from app.workers.manager import JobManager
 from routes import investigation_router, prediction_router, reports_router
 from services.predictor import predictor
@@ -49,10 +50,12 @@ async def lifespan(app: FastAPI):
         predictor.load()
     except (FileNotFoundError, ValueError, ImportError) as exc:
         logger.error("Legacy model unavailable: %s", exc)
+    monitoring.close_abandoned()
     manager = JobManager() if settings.jobs_enabled else None
     if manager:
         manager.start()
     yield
+    monitoring.manager.shutdown()
     if manager:
         manager.stop()
     get_engine().dispose()
@@ -71,22 +74,22 @@ def create_app() -> FastAPI:
         LocalRequestGuardMiddleware,
         allowed_origins=settings.cors_origin_list,
         # Multipart framing needs a little more than the file itself.
-        max_body_bytes=settings.max_upload_bytes + 1024 * 1024,
+        max_body_bytes=max(settings.max_upload_bytes, settings.max_capture_mb * 1024 * 1024) + 1024 * 1024,
     )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "DELETE"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Content-Type"],
-        expose_headers=["X-Request-ID", "Content-Disposition"],
+        expose_headers=["X-Request-ID", "Content-Disposition", "X-Export-Truncated"],
     )
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_host_list)
     app.add_middleware(RequestContextMiddleware)
     register_exception_handlers(app)
 
-    for router in (datasets.router, registry.router, jobs.router):
-        app.include_router(router, prefix="/api/v1")
+    for module in (datasets, registry, jobs, ml, inference, network, detection, cases, analysis, operations):
+        app.include_router(module.router, prefix="/api/v1")
     for router in (investigation_router, prediction_router, reports_router):
         app.include_router(router, prefix="/api")
 

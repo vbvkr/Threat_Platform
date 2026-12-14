@@ -1,3 +1,38 @@
+# ThreatPlatform
+
+Local network threat detection and investigation. This repository holds two applications:
+
+- **The new platform** (`backend/app`, routes under `/api/v1`): PostgreSQL, models trained on CIC-IDS-Collection,
+  explanations, anomaly detection, packet capture analysis, replay, live monitoring, detection rules, alerts, investigations,
+  threat hunting and reports. It has no web interface yet.
+- **ThreatScope** (the Streamlit interface and the older `/api` routes), described further down. It uses a separate
+  model trained on synthetic data.
+
+## Start the platform (Windows, Python 3.11)
+
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\scripts\db.ps1 init      # first time only
+.\scripts\db.ps1 start
+cd backend
+..\.venv\Scripts\python.exe -m alembic upgrade head
+..\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+The API documentation is at http://127.0.0.1:8000/docs. Live monitoring also needs [Npcap](https://npcap.com);
+everything else works without it. Only monitor networks you are authorised to inspect.
+
+Documentation:
+
+- [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md): what works and what is open
+- [docs/PHASE_3_HANDOVER.md](docs/PHASE_3_HANDOVER.md): detection, alerts, investigations and what a frontend needs
+- [docs/PHASE_2_HANDOVER.md](docs/PHASE_2_HANDOVER.md): models, training, results and limitations
+- [docs/API_REFERENCE.md](docs/API_REFERENCE.md) and [docs/API_EXAMPLES.md](docs/API_EXAMPLES.md): the API
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DECISIONS.md](docs/DECISIONS.md): the design
+
+---
+
 # ThreatScope
 
 FastAPI + Streamlit research platform with a purpose-built 16,000-flow synthetic dataset, six evaluated classifiers and genuine multiclass SHAP explanations.

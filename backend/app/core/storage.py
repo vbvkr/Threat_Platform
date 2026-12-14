@@ -5,9 +5,11 @@ are never used directly.
 """
 
 import hashlib
+import logging
 import os
 import re
 import shutil
+import stat
 import uuid
 from pathlib import Path
 from typing import BinaryIO
@@ -15,9 +17,11 @@ from typing import BinaryIO
 from app.core.config import get_settings
 from app.core.errors import AppError
 
+logger = logging.getLogger(__name__)
+
 # Folders below the storage root. The extra area "original" is the datasets folder,
 # which the application only ever reads.
-AREAS = ("uploads", "processed", "splits", "models", "pcap", "evidence", "reports", "logs", "tmp")
+AREAS = ("uploads", "processed", "splits", "models", "pcap", "evidence", "reports", "archive", "logs", "tmp")
 CHUNK = 1024 * 1024
 _WINDOWS_RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"{p}{i}" for p in ("COM", "LPT") for i in range(1, 10))}
 
@@ -97,6 +101,17 @@ def receive_stream(stream: BinaryIO, limit: int) -> tuple[Path, int, str]:
 
 def remove_tree(area: str, relative_dir: str) -> None:
     shutil.rmtree(resolve(area, relative_dir))
+
+
+def remove_file(area: str, relative_path: str) -> None:
+    """Remove a file whose record is already deleted. A failure leaves an unused file, so it is only logged."""
+    path = resolve(area, relative_path)
+    try:
+        if path.exists():
+            os.chmod(path, stat.S_IWRITE | stat.S_IREAD)
+            path.unlink()
+    except OSError:
+        logger.exception("Could not remove %s", path)
 
 
 def write_text_atomic(path: Path, text: str) -> None:

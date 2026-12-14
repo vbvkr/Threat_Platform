@@ -20,6 +20,7 @@ def get_engine() -> Engine:
         pool_size=5,
         max_overflow=5,
         pool_pre_ping=True,
+        native_inet_types=False,  # IP addresses as plain text
         connect_args={"connect_timeout": 5, "application_name": "threatplatform"},
     )
 

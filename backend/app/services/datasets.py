@@ -207,12 +207,23 @@ def delete(session: Session, dataset_id: uuid.UUID) -> None:
     version_ids = [v.id for v in dataset.versions]
     if session.scalar(select(DatasetSplit.id).where(DatasetSplit.dataset_version_id.in_(version_ids)).limit(1)):
         raise Conflict("dataset_in_use", "A saved split uses this dataset. Archive it instead.")
+    from app.models import HistoricalAnalysis, InferenceRun
+    from app.services import cases
+
+    for version_id in version_ids:
+        cases.refuse_if_protected(session, "dataset", version_id)
     files = [v.file for v in dataset.versions]
+    # Predictions and comparisons of the dataset are deleted with it, so their files must go too.
+    outputs = session.scalars(select(StoredFile).where(
+        StoredFile.id.in_(select(InferenceRun.output_file_id).where(InferenceRun.dataset_version_id.in_(version_ids)))
+        | StoredFile.id.in_(select(HistoricalAnalysis.changes_file_id).where(HistoricalAnalysis.dataset_version_id.in_(version_ids))))).all()
     session.delete(dataset)
     session.flush()
-    for file in files:
+    for file in (*files, *outputs):
         session.delete(file)
     session.commit()
+    for file in outputs:
+        storage.remove_file(file.area, file.relative_path)
     for file in files:
         try:
             storage.remove_tree("uploads", file.relative_path.split("/")[0])

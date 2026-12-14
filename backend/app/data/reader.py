@@ -73,7 +73,8 @@ class TabularSource:
         # A buffered stream keeps memory flat even when the file is a single huge row group.
         source_names = {c["name"]: c["source_name"] for c in self.columns}
         try:
-            with pq.ParquetFile(self.path, buffer_size=1024 * 1024) as file:
+            with pa.OSFile(str(self.path)) as handle:
+                file = pq.ParquetFile(handle, buffer_size=1024 * 1024)
                 for batch in file.iter_batches(batch_rows, columns=[source_names[n] for n in wanted]):
                     by_name = dict(zip(batch.schema.names, batch.columns))
                     arrays = [_simplify(by_name[source_names[n]]) for n in wanted]
@@ -170,7 +171,10 @@ def open_source(
 
 def _open_parquet(path: Path, limits: ReadLimits) -> TabularSource:
     try:
-        with pq.ParquetFile(path) as file:
+        # Own the handle: PyArrow leaves it open when a corrupt file is rejected,
+        # and Windows cannot delete open files.
+        with pa.OSFile(str(path)) as handle:
+            file = pq.ParquetFile(handle)
             schema, meta = file.schema_arrow, file.metadata
     except (pa.ArrowException, OSError) as exc:
         raise invalid_file("parquet", exc) from exc
