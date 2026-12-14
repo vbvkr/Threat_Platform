@@ -7,7 +7,6 @@ and are only ever compared with measured values.
 import numpy as np
 import pandas as pd
 import pyarrow as pa
-import pyarrow.compute as pc
 
 from app.core.errors import AppError
 from app.data.fingerprint import fingerprint

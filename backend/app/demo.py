@@ -169,8 +169,8 @@ def capture(rows: pd.DataFrame, path: Path) -> int:
     beacon = beacon[(beacon["Total Backward Packets"] > 0) & (beacon["Flow Duration"] < 5e6)]
     for i in range(50):
         row = beacon.iloc[rng.integers(len(beacon))]
-        for time, src, dst, sport, dport, size, flags in _flow(row, START + 200 + 30 * i, "10.20.0.43", "198.51.100.77", next(ports), 8080):
-            add(time, src, dst, TCP(sport=sport, dport=dport, flags=flags, window=8192), b"\x00" * size)
+        for at, src, dst, sport, dport, size, flags in _flow(row, START + 200 + 30 * i, "10.20.0.43", "198.51.100.77", next(ports), 8080):
+            add(at, src, dst, TCP(sport=sport, dport=dport, flags=flags, window=8192), b"\x00" * size)
     frames.sort(key=lambda f: f.time)
     wrpcap(str(path), frames)
     return len(frames)
