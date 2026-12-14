@@ -8,7 +8,7 @@ import { answerFile, LISTS, listFile } from "../src/lib/online-demo.ts";
 
 const API = `${process.env.API_URL ?? "http://127.0.0.1:8000"}/api/v1`;
 const files = {};
-const pages = {};
+const pages = { anomalies: new Set() };
 
 async function read(path, query = {}) {
   const search = new URLSearchParams(Object.entries(query).filter(([, v]) => v !== undefined));
@@ -113,6 +113,8 @@ const ofFlows = new Set();
 await each(lists["/flows"], async ({ id }) => {
   const flow = await keep(`/flows/${id}`);
   await keep(`/hunting/connections/flow/${id}`);
+  // Flows that were not flagged are missing in the list of anomalies, but their page shows the comparison as well.
+  if (flow.anomaly) { await keep(`/anomalies/${flow.anomaly.id}`); await keep(`/anomalies/${flow.anomaly.id}/comparison`); pages.anomalies.add(String(flow.anomaly.id)); }
   for (const p of [flow.prediction, ...(flow.predictions ?? [])]) if (p?.id) ofFlows.add(p.id);
 });
 console.log(`Predictions: ${predictions.size} with a page, ${ofFlows.size} of flows`);
@@ -124,7 +126,7 @@ for (const id of new Set(sample)) await keep(`/inference/predictions/${id}/disag
 
 const ids = (path) => lists[path].map((r) => String(r.id));
 Object.assign(pages, {
-  alerts: ids("/alerts"), analysis: ids("/inference/runs"), anomalies: ids("/anomalies"), assets: ids("/hosts"), captures, correlation: ids("/alert-groups"), datasets: ids("/datasets"), detections: ids("/detections"),
+  alerts: ids("/alerts"), analysis: ids("/inference/runs"), anomalies: [...new Set([...ids("/anomalies"), ...pages.anomalies])], assets: ids("/hosts"), captures, correlation: ids("/alert-groups"), datasets: ids("/datasets"), detections: ids("/detections"),
   experiments: ids("/ml/training-runs"), flows: ids("/flows"), incidents: ids("/incidents"), investigations: ids("/investigations"), models: ids("/ml/models"), monitoring: ids("/monitoring/sessions"),
   predictions: [...predictions].map(String), reanalysis: ids("/historical-analyses"), rules: ids("/rules"), validation: ids("/validation-runs"),
 });
